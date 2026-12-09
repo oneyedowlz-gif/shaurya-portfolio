@@ -17,7 +17,7 @@ export const PROFILE = {
 export interface GraphicItem {
   id: string;
   title: string;
-  category: 'Logos' | 'Social Posts' | 'Brand Carousels';
+  category: 'Logos' | 'Social Posts';
   subtitle: string;
   image: string;
   aspect: 'square' | 'portrait';
@@ -181,72 +181,6 @@ export const GRAPHIC_ITEMS: GraphicItem[] = [
     subtitle: 'Instagram Post Design',
     image: wixImg('0b43b5_18682433597a43f2923ac64f81ce9400~mv2.jpg'),
     aspect: 'portrait',
-  },
-
-  // Brand Carousels (Ophelia Jewelry + The Breakfast Club)
-  {
-    id: 'carousel-ophelia-1',
-    title: 'Ophelia Jewelry — Panel 01',
-    category: 'Brand Carousels',
-    subtitle: 'Identity & Packaging Carousel',
-    image: wixImg('0b43b5_7e1ef54998824c9bb23dcc17a9e60c92~mv2.jpg'),
-    aspect: 'square',
-  },
-  {
-    id: 'carousel-ophelia-2',
-    title: 'Ophelia Jewelry — Panel 02',
-    category: 'Brand Carousels',
-    subtitle: 'Brand Mockup System',
-    image: wixImg('0b43b5_ee29e46c98c04f8cbb0983df70312960~mv2.jpg'),
-    aspect: 'square',
-  },
-  {
-    id: 'carousel-ophelia-3',
-    title: 'Ophelia Jewelry — Panel 03',
-    category: 'Brand Carousels',
-    subtitle: 'Collateral Presentation',
-    image: wixImg('0b43b5_487bd338d11a47d596abcc50d52f9c87~mv2.jpg'),
-    aspect: 'square',
-  },
-  {
-    id: 'carousel-ophelia-4',
-    title: 'Ophelia Jewelry — Panel 04',
-    category: 'Brand Carousels',
-    subtitle: 'Packaging & Signage',
-    image: wixImg('0b43b5_219b043779de4c4ea77ab6526c56f295~mv2.jpg'),
-    aspect: 'square',
-  },
-  {
-    id: 'carousel-tbc-1',
-    title: 'The Breakfast Club — Menu 01',
-    category: 'Brand Carousels',
-    subtitle: 'Food Truck & Packaging',
-    image: wixImg('0b43b5_9acf5291345e41bcb54db7bae1b0100e~mv2.jpg'),
-    aspect: 'square',
-  },
-  {
-    id: 'carousel-tbc-2',
-    title: 'The Breakfast Club — Panel 02',
-    category: 'Brand Carousels',
-    subtitle: 'Brand Packaging System',
-    image: wixImg('0b43b5_80dd336d36ae42ce8f2aa6cb15516b36~mv2.jpg'),
-    aspect: 'square',
-  },
-  {
-    id: 'carousel-tbc-3',
-    title: 'The Breakfast Club — Panel 03',
-    category: 'Brand Carousels',
-    subtitle: 'Menu & Print Collateral',
-    image: wixImg('0b43b5_85756a622273442a8c58fbedea94c2c1~mv2.jpg'),
-    aspect: 'square',
-  },
-  {
-    id: 'carousel-tbc-4',
-    title: 'The Breakfast Club — Panel 04',
-    category: 'Brand Carousels',
-    subtitle: 'Food Truck Branding',
-    image: wixImg('0b43b5_fd52af080d2940d19dc2de85695e1b47~mv2.jpg'),
-    aspect: 'square',
   },
 ];
 

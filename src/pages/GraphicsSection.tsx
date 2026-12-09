@@ -11,7 +11,7 @@ interface GraphicsSectionProps {
 
 type GraphicsFilter = 'All' | GraphicItem['category'];
 
-const FILTERS: GraphicsFilter[] = ['All', 'Logos', 'Social Posts', 'Brand Carousels'];
+const FILTERS: GraphicsFilter[] = ['All', 'Logos', 'Social Posts'];
 
 export function GraphicsSection({ onPreviewImage }: GraphicsSectionProps) {
   const [filter, setFilter] = useState<GraphicsFilter>('All');
@@ -46,7 +46,7 @@ export function GraphicsSection({ onPreviewImage }: GraphicsSectionProps) {
                 lineHeight: 1.05,
               }}
             >
-              Logos, brand carousels, and social campaigns built to stop the scroll.
+              Logos and social campaigns built to stop the scroll.
             </h2>
             <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-black/60 sm:text-[20px]">
               Selected identity marks, Instagram creatives, and packaging systems crafted for
@@ -91,13 +91,13 @@ export function GraphicsSection({ onPreviewImage }: GraphicsSectionProps) {
           </div>
         )}
 
-        {/* Social Posts & Brand Carousels Grid */}
+        {/* Social Posts Grid */}
         {otherItems.length > 0 && (
           <div className={showLogosShowcase ? 'mt-14' : 'mt-10'}>
             {showLogosShowcase && (
               <div className="mb-6 flex items-baseline justify-between border-b border-black/8 pb-3">
                 <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-black/50">
-                  Social Posts &amp; Brand Carousels
+                  Social Posts
                 </p>
                 <span className="font-mono text-[12px] text-black/40">
                   {otherItems.length} pieces
