@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
+  type WheelEvent,
 } from 'react';
 import type { GraphicItem } from '../data/portfolio';
 import type { LightboxImage } from './Lightbox';
@@ -14,38 +15,129 @@ interface LogosCreativeShowcaseProps {
   onPreviewImage: (item: LightboxImage) => void;
 }
 
-type ShowcaseConcept = 'accordion' | 'coverflow';
+interface CoverBrandMeta {
+  sector: string;
+  aura: string;
+  palette: [string, string, string];
+}
 
-const SECTORS: Record<string, string> = {
-  'logo-ophelia': 'Fine Jewelry',
-  'logo-breakfast-club': 'Cafe & Brunch',
-  'logo-paint-pour': 'Art & Lounge',
-  'logo-plant-shack': 'Botanical Studio',
-  'logo-kid-venture': 'Kids & Toys',
-  'logo-bomber-head': 'Streetwear',
-  'logo-malibu-suites': 'Boutique Hotel',
-  'logo-hind-hum': 'Heritage',
+const BRAND_META: Record<string, CoverBrandMeta> = {
+  'logo-ophelia': {
+    sector: 'Fine Jewelry',
+    aura: 'rgba(138, 66, 108, 0.16)',
+    palette: ['#3D1B30', '#D4AF7A', '#F6EFE7'],
+  },
+  'logo-breakfast-club': {
+    sector: 'Cafe & Brunch',
+    aura: 'rgba(244, 196, 48, 0.18)',
+    palette: ['#1D4E3E', '#F4C430', '#1E3A8A'],
+  },
+  'logo-paint-pour': {
+    sector: 'Art & Lounge',
+    aura: 'rgba(209, 109, 92, 0.18)',
+    palette: ['#6E2E1D', '#E8B7B2', '#F7EDE8'],
+  },
+  'logo-plant-shack': {
+    sector: 'Botanical Studio',
+    aura: 'rgba(74, 184, 72, 0.16)',
+    palette: ['#166534', '#74C63B', '#F4F8F2'],
+  },
+  'logo-kid-venture': {
+    sector: 'Kids & Toys',
+    aura: 'rgba(59, 130, 246, 0.16)',
+    palette: ['#FF5C5C', '#3B82F6', '#FACC15'],
+  },
+  'logo-bomber-head': {
+    sector: 'Streetwear Label',
+    aura: 'rgba(39, 39, 42, 0.14)',
+    palette: ['#0A0A0C', '#52525B', '#F4F4F5'],
+  },
+  'logo-malibu-suites': {
+    sector: 'Boutique Hotel',
+    aura: 'rgba(24, 24, 27, 0.15)',
+    palette: ['#09090B', '#A1A1AA', '#FAFAFA'],
+  },
+  'logo-hind-hum': {
+    sector: 'Heritage & Matrimony',
+    aura: 'rgba(180, 122, 56, 0.18)',
+    palette: ['#6B1D2C', '#C89B54', '#F8F2E7'],
+  },
+};
+
+const DEFAULT_META: CoverBrandMeta = {
+  sector: 'Brand Identity',
+  aura: 'rgba(15, 23, 42, 0.1)',
+  palette: ['#111112', '#71717A', '#F4F4F5'],
 };
 
 const padIndex = (i: number) => String(i + 1).padStart(2, '0');
 
 export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeShowcaseProps) {
-  const [concept, setConcept] = useState<ShowcaseConcept>('accordion');
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const wheelLockRef = useRef<number>(0);
 
-  // Concept 2 (Accordion Strips) active expanded index — starts on Ophelia (0)
-  const [accordionActive, setAccordionActive] = useState<number>(0);
-
-  // Concept 4 (3D Cover-Flow Horizon) active centered index — starts on Ophelia (0)
+  // Active centered index — starts on Ophelia (0)
   const [coverIndex, setCoverIndex] = useState<number>(0);
+  const [hoveredSideIdx, setHoveredSideIdx] = useState<number | null>(null);
+  const [autoGlide, setAutoGlide] = useState<boolean>(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+
+  // Live continuous drag state (fractional card offset for silky physical scrubbing!)
+  const [dragDeltaPx, setDragDeltaPx] = useState<number>(0);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const dragStartXRef = useRef<number | null>(null);
   const draggedRef = useRef<boolean>(false);
 
-  // Shared Ophelia 8-Tile Brand Bento modal state
+  // Live 3D magnetic tilt + specular sheen for the centered hero card & subtle camera parallax
+  const [centerTilt, setCenterTilt] = useState<{ rx: number; ry: number; gx: number; gy: number }>({
+    rx: 0,
+    ry: 0,
+    gx: 50,
+    gy: 40,
+  });
+  const [stageParallaxX, setStageParallaxX] = useState<number>(0);
+
+  // Ophelia 8-Tile Brand Bento modal state
   const [bentoOpen, setBentoOpen] = useState(false);
   const [bentoClosing, setBentoClosing] = useState(false);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const enteredBoardRef = useRef(false);
+
+  const soundRef = useRef(soundEnabled);
+  useEffect(() => {
+    soundRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  // Whisper-soft Cover-Flow tactile click-wheel tick via Web Audio API
+  const playTick = useCallback((dir: 1 | -1 = 1) => {
+    if (typeof window === 'undefined' || !soundRef.current) return;
+    if (!audioCtxRef.current) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      audioCtxRef.current = new AudioCtx();
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(dir > 0 ? 1180 : 980, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.018);
+    gain.gain.setValueAtTime(0.0008, now);
+    gain.gain.linearRampToValueAtTime(0.055, now + 0.0025);
+    gain.gain.exponentialRampToValueAtTime(0.0006, now + 0.022);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.025);
+  }, []);
 
   const clearTimers = useCallback(() => {
     if (openTimerRef.current !== undefined) {
@@ -65,7 +157,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   }, [clearTimers]);
 
   const scheduleBentoOpen = useCallback(
-    (delayMs = 420) => {
+    (delayMs = 460) => {
       clearTimers();
       setBentoClosing(false);
       openTimerRef.current = setTimeout(() => {
@@ -94,6 +186,38 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
 
   useEffect(() => clearTimers, [clearTimers]);
 
+  const goToIndex = useCallback(
+    (nextIdx: number, dir: 1 | -1 = 1) => {
+      cancelPendingBentoOpen();
+      const safe = ((nextIdx % logos.length) + logos.length) % logos.length;
+      setCoverIndex((prev) => {
+        if (prev !== safe) playTick(dir);
+        return safe;
+      });
+      setCenterTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+    },
+    [cancelPendingBentoOpen, logos.length, playTick],
+  );
+
+  const stepCover = useCallback(
+    (dir: 1 | -1) => {
+      cancelPendingBentoOpen();
+      playTick(dir);
+      setCoverIndex((prev) => (prev + dir + logos.length) % logos.length);
+      setCenterTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+    },
+    [cancelPendingBentoOpen, logos.length, playTick],
+  );
+
+  // Optional gentle Auto-Glide mode
+  useEffect(() => {
+    if (!autoGlide || bentoOpen || isDragging) return;
+    const timer = window.setInterval(() => {
+      setCoverIndex((prev) => (prev + 1) % logos.length);
+    }, 2600);
+    return () => window.clearInterval(timer);
+  }, [autoGlide, bentoOpen, isDragging, logos.length]);
+
   const inspectLogo = useCallback(
     (item: GraphicItem) => {
       if (item.id === 'logo-ophelia') {
@@ -109,446 +233,418 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
     [onPreviewImage, openBentoNow],
   );
 
-  // Drag-to-scrub support for 3D Cover-Flow Horizon
-  const handleCoverPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+  // Continuous fluid drag-to-scrub on the 3D horizon
+  const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button[data-nav="true"]')) return;
     dragStartXRef.current = e.clientX;
     draggedRef.current = false;
+    setIsDragging(true);
+    setDragDeltaPx(0);
+    cancelPendingBentoOpen();
   };
 
-  const handleCoverPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    // Subtle 3D horizon camera parallax when gliding mouse horizontally
+    const stage = stageRef.current;
+    if (stage) {
+      const rect = stage.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
+      setStageParallaxX(nx);
+    }
+
     if (dragStartXRef.current === null) return;
     const dx = e.clientX - dragStartXRef.current;
-    if (Math.abs(dx) > 48) {
+    if (Math.abs(dx) > 6) {
       draggedRef.current = true;
-      const step = dx < 0 ? 1 : -1;
-      setCoverIndex((prev) => (prev + step + logos.length) % logos.length);
+    }
+
+    // Live fractional scrub; step smoothly each 135px dragged!
+    const STEP_PX = 135;
+    if (Math.abs(dx) >= STEP_PX) {
+      const dir: 1 | -1 = dx < 0 ? 1 : -1;
+      stepCover(dir);
       dragStartXRef.current = e.clientX;
+      setDragDeltaPx(0);
+    } else {
+      setDragDeltaPx(dx);
     }
   };
 
-  const handleCoverPointerUp = () => {
+  const finishDrag = () => {
+    if (dragStartXRef.current !== null) {
+      if (Math.abs(dragDeltaPx) > 45) {
+        stepCover(dragDeltaPx < 0 ? 1 : -1);
+      }
+    }
     dragStartXRef.current = null;
+    setIsDragging(false);
+    setDragDeltaPx(0);
+  };
+
+  // Horizontal trackpad swipe (or Shift + Wheel) glides smoothly through the Cover-Flow
+  const handleWheel = (e: WheelEvent<HTMLDivElement>) => {
+    const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+    if (Math.abs(horiz) < 12) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - wheelLockRef.current < 240) return;
+    wheelLockRef.current = now;
+    stepCover(horiz > 0 ? 1 : -1);
+  };
+
+  // Keyboard arrow navigation when stage is focused
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepCover(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepCover(-1);
+    } else if (e.key === 'Enter' && centeredLogo) {
+      e.preventDefault();
+      inspectLogo(centeredLogo);
+    }
+  };
+
+  // Live 3D tilt + specular sheen when moving pointer over the centered hero card
+  const handleCenterCardMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (isDragging) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
+    setCenterTilt({
+      rx: (0.5 - py) * 14,
+      ry: (px - 0.5) * 16,
+      gx: px * 100,
+      gy: py * 100,
+    });
   };
 
   const centeredLogo = logos[coverIndex] ?? logos[0];
+  const activeMeta = (centeredLogo && BRAND_META[centeredLogo.id]) || DEFAULT_META;
+  const fractionalDrag = dragDeltaPx / 180; // smooth continuous offset while dragging!
 
   return (
-    <div className="relative bg-[#fefefe] py-4 sm:py-6">
-      {/* Minimal Header Row: Archival Eyebrow + Concept 2 / Concept 4 Comparison Switcher */}
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[12px] tracking-[0.18em] text-black/45 uppercase">
-            Logos · 01 — {padIndex(logos.length - 1)}
+    <div className="relative overflow-clip rounded-[28px] bg-[#fefefe] py-6 sm:py-8">
+      {/* Whisper-Soft Ambient Brand-Tinted Radial Halo behind the Centered Hero Card */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[420px] w-[720px] -translate-y-1/2 rounded-full transition-all duration-700"
+        style={{
+          background: `radial-gradient(ellipse at center, ${activeMeta.aura} 0%, transparent 68%)`,
+        }}
+      />
+
+      {/* Minimal Top Utility Bar: Archival Counter + Subtle Interactive Controls */}
+      <div className="relative z-10 mb-2 flex flex-wrap items-center justify-between gap-3 px-1">
+        <div className="flex items-center gap-2.5">
+          <span className="font-mono text-[11.5px] tracking-[0.18em] text-black/45 uppercase">
+            Logos · {padIndex(coverIndex)} / {padIndex(logos.length - 1)}
           </span>
-          <span className="hidden h-px w-10 bg-black/12 sm:inline-block" aria-hidden="true" />
-          <span className="hidden text-[12.5px] text-black/45 sm:inline">
-            {concept === 'accordion'
-              ? 'Hover any strip to expand · Ophelia blooms Brand Bento'
-              : 'Click, drag, or scrub horizon · Ophelia blooms Brand Bento'}
+          <span className="hidden h-px w-8 bg-black/12 sm:inline-block" aria-hidden="true" />
+          <span className="hidden text-[12px] text-black/42 sm:inline">
+            Drag, swipe, or click any mark · Hover Ophelia for Brand Bento
           </span>
         </div>
 
-        {/* Clean Minimal Switcher to Compare Concept 2 vs Concept 4 Live */}
-        <div
-          role="tablist"
-          aria-label="Logo showcase layout styles"
-          className="inline-flex items-center rounded-full border border-black/10 bg-[#f5f5f6] p-1 text-[12.5px]"
-        >
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            role="tab"
-            aria-selected={concept === 'accordion'}
-            onClick={() => {
-              cancelPendingBentoOpen();
-              setConcept('accordion');
-            }}
-            className={`cursor-pointer rounded-full px-3.5 py-1.5 font-medium tracking-tight transition-all duration-250 ${
-              concept === 'accordion'
-                ? 'bg-[#0a0a0a] text-white shadow-xs'
-                : 'text-black/55 hover:text-[#0a0a0a]'
+            onClick={() => setAutoGlide((prev) => !prev)}
+            aria-pressed={autoGlide}
+            className={`cursor-pointer rounded-full border px-3 py-1 text-[11.5px] font-medium transition-all duration-200 ${
+              autoGlide
+                ? 'border-[#0a0a0a] bg-[#0a0a0a] text-white'
+                : 'border-black/12 bg-white text-black/60 hover:border-black/30 hover:text-[#0a0a0a]'
             }`}
           >
-            02 · Accordion Strips
+            {autoGlide ? 'Auto-Glide: ON' : 'Auto-Glide'}
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={concept === 'coverflow'}
-            onClick={() => {
-              cancelPendingBentoOpen();
-              setConcept('coverflow');
-            }}
-            className={`cursor-pointer rounded-full px-3.5 py-1.5 font-medium tracking-tight transition-all duration-250 ${
-              concept === 'coverflow'
-                ? 'bg-[#0a0a0a] text-white shadow-xs'
-                : 'text-black/55 hover:text-[#0a0a0a]'
+            onClick={() => setSoundEnabled((prev) => !prev)}
+            aria-pressed={soundEnabled}
+            className={`cursor-pointer rounded-full border px-3 py-1 text-[11.5px] font-medium transition-all duration-200 ${
+              soundEnabled
+                ? 'border-black/12 bg-white text-black/70 hover:border-black/30'
+                : 'border-black/10 bg-black/[0.03] text-black/40'
             }`}
           >
-            04 · 3D Cover-Flow
+            {soundEnabled ? 'Click SFX' : 'Muted'}
           </button>
         </div>
       </div>
 
-      {/* =====================================================================
-          CONCEPT 2: HORIZONTAL ACCORDION STRIPS (EXPAND-ON-HOVER FILMSTRIP)
-         ===================================================================== */}
-      {concept === 'accordion' ? (
-        <div className="w-full">
-          {/* Desktop & Tablet: Single Horizontal Row of 8 Expanding Vertical Strips */}
-          <div
-            className="hidden h-[400px] w-full items-stretch gap-2.5 sm:flex md:h-[440px] lg:h-[470px]"
-            role="list"
-            aria-label="Horizontal accordion brand logos"
-          >
-            {logos.map((item, idx) => {
-              const isExpanded = idx === accordionActive;
-              const isOphelia = item.id === 'logo-ophelia';
-              const sector = SECTORS[item.id] ?? item.subtitle;
+      {/* Delicate Centered Calligraphic Editorial Heading */}
+      <div className="relative z-10 mb-2 text-center">
+        <h3
+          className="font-normal tracking-[0.01em] text-[#1d2b4f]"
+          style={{
+            fontFamily: "'Pinyon Script', Georgia, 'Times New Roman', serif",
+            fontSize: 'clamp(40px, 5vw, 60px)',
+            lineHeight: 1.08,
+          }}
+        >
+          Selected Brand Identities
+        </h3>
+      </div>
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="listitem"
-                  onMouseEnter={() => {
-                    setAccordionActive(idx);
-                    if (isOphelia) {
-                      scheduleBentoOpen(480);
-                    } else {
-                      cancelPendingBentoOpen();
-                    }
-                  }}
-                  onMouseLeave={() => {
-                    if (isOphelia) {
-                      cancelPendingBentoOpen();
-                    }
-                  }}
-                  onFocus={() => setAccordionActive(idx)}
-                  onClick={() => inspectLogo(item)}
-                  aria-label={`${padIndex(idx)} ${item.title} — ${item.subtitle}`}
-                  aria-expanded={isExpanded}
-                  className="group relative flex h-full min-w-0 cursor-pointer overflow-hidden rounded-[22px] border border-black/10 bg-[#141417] text-left shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-[flex-grow,box-shadow,border-color] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none"
-                  style={{
-                    flexGrow: isExpanded ? 5.2 : 0.85,
-                    flexBasis: 0,
-                    boxShadow: isExpanded
-                      ? '0 22px 48px rgba(15, 23, 42, 0.14)'
-                      : '0 4px 14px rgba(15, 23, 42, 0.05)',
-                  }}
-                >
-                  {/* Full-Bleed Artwork with Smooth Monochrome-to-Color Reveal */}
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    decoding="async"
-                    draggable={false}
-                    className={`h-full w-full object-cover transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isExpanded
-                        ? 'scale-[1.01] grayscale-0 brightness-100 saturate-100'
-                        : 'scale-[1.08] grayscale-[82%] brightness-[0.86] saturate-[0.35] group-hover:grayscale-[35%]'
-                    }`}
-                  />
+      {/* Interactive 3D Perspective Cover-Flow Horizon Stage */}
+      <div
+        ref={stageRef}
+        tabIndex={0}
+        role="region"
+        aria-label="Interactive 3D Brand Logos Cover-Flow"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onPointerLeave={() => {
+          finishDrag();
+          setStageParallaxX(0);
+          setHoveredSideIdx(null);
+        }}
+        onWheel={handleWheel}
+        onKeyDown={handleKeyDown}
+        className="relative mx-auto flex h-[350px] w-full max-w-[1160px] cursor-grab items-center justify-center select-none focus:outline-none active:cursor-grabbing sm:h-[410px] md:h-[440px]"
+        style={{
+          perspective: '1380px',
+          perspectiveOrigin: `${50 + stageParallaxX * 5.5}% 48%`,
+        }}
+      >
+        {/* Subtle Left / Right Horizon Navigation Chevrons */}
+        <button
+          type="button"
+          data-nav="true"
+          onClick={() => stepCover(-1)}
+          aria-label="Previous logo"
+          className="absolute left-2 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white/88 text-[22px] text-[#0a0a0a] shadow-[0_8px_22px_rgba(15,23,42,0.08)] backdrop-blur-md transition-all duration-200 hover:scale-110 hover:bg-white sm:left-4"
+        >
+          &#8249;
+        </button>
+        <button
+          type="button"
+          data-nav="true"
+          onClick={() => stepCover(1)}
+          aria-label="Next logo"
+          className="absolute right-2 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white/88 text-[22px] text-[#0a0a0a] shadow-[0_8px_22px_rgba(15,23,42,0.08)] backdrop-blur-md transition-all duration-200 hover:scale-110 hover:bg-white sm:right-4"
+        >
+          &#8250;
+        </button>
 
-                  {/* Subtle Editorial Bottom Scrim for Legible Caption */}
-                  <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-                      isExpanded
-                        ? 'bg-gradient-to-t from-black/72 via-black/12 to-transparent opacity-100'
-                        : 'bg-gradient-to-t from-black/60 via-black/10 to-black/10 opacity-85'
-                    }`}
-                  />
+        {/* The 8 Circular 3D Cover-Flow Cards + Interactive Hover Peek + Floor Reflections */}
+        {logos.map((item, idx) => {
+          const total = logos.length;
+          let rawOffset = idx - coverIndex;
+          if (rawOffset > total / 2) rawOffset -= total;
+          if (rawOffset < -total / 2) rawOffset += total;
 
-                  {/* Top-Right Ophelia Interactive Brand Bento Pill (when expanded) */}
-                  {isOphelia && (
-                    <span
-                      className={`absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full border border-[#f2d6a7]/50 bg-[#2a1222]/86 px-3 py-1 text-[11.5px] font-medium text-[#f8e7c9] shadow-sm backdrop-blur-sm transition-all duration-400 ${
-                        isExpanded
-                          ? 'translate-y-0 opacity-100'
-                          : 'pointer-events-none -translate-y-2 opacity-0'
-                      }`}
-                    >
-                      <span aria-hidden="true">&#10022;</span>
-                      <span>Brand Bento</span>
-                    </span>
-                  )}
+          // Combine discrete index offset with live continuous drag delta!
+          const offset = rawOffset + fractionalDrag;
+          const abs = Math.abs(offset);
+          const isCenter = rawOffset === 0;
+          const isOphelia = item.id === 'logo-ophelia';
+          const isSideHovered = !isCenter && hoveredSideIdx === idx;
 
-                  {/* Collapsed Strip Minimal Numbering at Bottom Center */}
-                  <span
-                    aria-hidden={isExpanded}
-                    className={`pointer-events-none absolute inset-x-0 bottom-4 text-center font-mono text-[12px] tracking-[0.14em] text-white/90 transition-opacity duration-250 ${
-                      isExpanded ? 'opacity-0' : 'opacity-100'
-                    }`}
-                  >
-                    {padIndex(idx)}
-                  </span>
+          const sign = offset === 0 ? 0 : Math.sign(offset);
+          const translateX =
+            abs < 0.01
+              ? 0
+              : sign * (Math.min(1, abs) * 212 + Math.max(0, abs - 1) * 116);
+          const translateZ =
+            abs < 0.01
+              ? 68
+              : 68 - Math.min(1, abs) * 124 - Math.max(0, abs - 1) * 58 + (isSideHovered ? 24 : 0);
+          const baseRotateY =
+            abs < 0.01 ? 0 : -sign * Math.min(54, Math.min(1, abs) * 43 + Math.max(0, abs - 1) * 4);
+          const rotateY = isCenter
+            ? centerTilt.ry
+            : isSideHovered
+              ? baseRotateY * 0.78
+              : baseRotateY;
+          const rotateX = isCenter ? centerTilt.rx : 0;
+          const scale =
+            abs < 0.01
+              ? 1
+              : Math.max(0.62, 1 - Math.min(1, abs) * 0.16 - Math.max(0, abs - 1) * 0.08) +
+                (isSideHovered ? 0.035 : 0);
+          const translateY = isCenter ? -16 : isSideHovered ? -11 : 0;
+          const opacity =
+            abs > 3.2 ? 0 : isCenter ? 1 : Math.max(0.32, 0.9 - Math.max(0, abs - 1) * 0.22);
+          const zIndex = isCenter ? 35 : 30 - Math.round(abs) + (isSideHovered ? 2 : 0);
 
-                  {/* Expanded Minimal Caption Footer */}
-                  <div
-                    className={`pointer-events-none absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isExpanded
-                        ? 'translate-y-0 opacity-100 delay-100'
-                        : 'translate-y-3 opacity-0'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <p className="font-mono text-[11px] tracking-[0.16em] text-white/70 uppercase">
-                        {padIndex(idx)} · {sector}
-                      </p>
-                      <h3
-                        className="mt-0.5 truncate text-[22px] tracking-tight text-white md:text-[25px]"
-                        style={{ fontFamily: 'var(--font-heading)' }}
-                      >
-                        {item.title}
-                      </h3>
-                    </div>
-
-                    <span className="shrink-0 rounded-full border border-white/30 bg-white/18 px-3 py-1 text-[12px] font-medium text-white backdrop-blur-sm">
-                      {isOphelia ? 'Open Bento ↗' : 'Inspect ↗'}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Mobile Accordion Fallback: Clean Tap-to-Expand Horizontal Scroll */}
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:hidden">
-            {logos.map((item, idx) => (
+          return (
+            <div
+              key={item.id}
+              onMouseEnter={() => {
+                if (isCenter) {
+                  if (isOphelia) scheduleBentoOpen(460);
+                } else {
+                  setHoveredSideIdx(idx);
+                }
+              }}
+              onMouseLeave={() => {
+                if (isOphelia) cancelPendingBentoOpen();
+                if (isCenter) {
+                  setCenterTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+                } else {
+                  setHoveredSideIdx((curr) => (curr === idx ? null : curr));
+                }
+              }}
+              style={{
+                transform: `translate3d(${translateX.toFixed(1)}px, ${translateY}px, ${translateZ.toFixed(1)}px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
+                opacity,
+                zIndex,
+                pointerEvents: abs > 3.2 ? 'none' : 'auto',
+                transition: isDragging
+                  ? 'opacity 120ms ease'
+                  : 'transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+              }}
+              className="absolute flex flex-col items-center"
+            >
+              {/* Main Square Artwork Card */}
               <button
-                key={item.id}
                 type="button"
-                onClick={() => inspectLogo(item)}
-                className="relative h-64 w-56 shrink-0 snap-center overflow-hidden rounded-2xl border border-black/10 bg-[#141417] text-left"
+                onMouseMove={isCenter ? handleCenterCardMouseMove : undefined}
+                onClick={() => {
+                  if (draggedRef.current) return;
+                  if (isCenter) {
+                    inspectLogo(item);
+                  } else {
+                    goToIndex(idx, rawOffset > 0 ? 1 : -1);
+                  }
+                }}
+                aria-label={
+                  isCenter ? `Inspect ${item.title}` : `Bring ${item.title} to center`
+                }
+                className={`group relative h-[235px] w-[235px] cursor-pointer overflow-hidden rounded-[22px] border bg-white text-left transition-shadow duration-400 focus:outline-none sm:h-[290px] sm:w-[290px] md:h-[312px] md:w-[312px] ${
+                  isCenter
+                    ? 'border-black/14 shadow-[0_28px_70px_rgba(15,23,42,0.2)]'
+                    : isSideHovered
+                      ? 'border-black/25 shadow-[0_18px_40px_rgba(15,23,42,0.16)]'
+                      : 'border-black/8 shadow-[0_14px_34px_rgba(15,23,42,0.1)]'
+                }`}
               >
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="h-full w-full object-cover"
+                  decoding="async"
+                  draggable={false}
+                  className={`h-full w-full object-cover transition-transform duration-600 ${
+                    isCenter
+                      ? 'group-hover:scale-[1.045]'
+                      : isSideHovered
+                        ? 'brightness-100'
+                        : 'brightness-[0.94]'
+                  }`}
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3.5">
-                  <p className="font-mono text-[10px] tracking-widest text-white/70">
-                    {padIndex(idx)}
-                  </p>
-                  <p className="text-[15px] font-medium text-white">{item.title}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        /* =====================================================================
-            CONCEPT 4: INTERACTIVE 3D COVER-FLOW HORIZON
-           ===================================================================== */
-        <div className="relative overflow-clip py-2 sm:py-4">
-          {/* Delicate Centered Calligraphic Editorial Heading */}
-          <div className="mb-3 text-center">
-            <h3
-              className="font-normal tracking-[0.01em] text-[#1d2b4f]"
-              style={{
-                fontFamily: "'Pinyon Script', Georgia, 'Times New Roman', serif",
-                fontSize: 'clamp(38px, 4.8vw, 58px)',
-                lineHeight: 1.08,
-              }}
-            >
-              Selected Brand Identities
-            </h3>
-          </div>
 
-          {/* 3D Perspective Cover-Flow Horizon Stage */}
-          <div
-            onPointerDown={handleCoverPointerDown}
-            onPointerMove={handleCoverPointerMove}
-            onPointerUp={handleCoverPointerUp}
-            onPointerCancel={handleCoverPointerUp}
-            onPointerLeave={handleCoverPointerUp}
-            className="relative mx-auto flex h-[340px] w-full max-w-[1140px] cursor-grab items-center justify-center select-none active:cursor-grabbing sm:h-[400px] md:h-[430px]"
-            style={{ perspective: '1350px' }}
-          >
-            {/* Subtle Left / Right Horizon Navigation Chevrons (infinite circular loop) */}
-            <button
-              type="button"
-              onClick={() => {
-                cancelPendingBentoOpen();
-                setCoverIndex((i) => (i - 1 + logos.length) % logos.length);
-              }}
-              aria-label="Previous logo"
-              className="absolute left-2 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white/85 text-[20px] text-[#0a0a0a] shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-white sm:left-4"
-            >
-              &#8249;
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                cancelPendingBentoOpen();
-                setCoverIndex((i) => (i + 1) % logos.length);
-              }}
-              aria-label="Next logo"
-              className="absolute right-2 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white/85 text-[20px] text-[#0a0a0a] shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-white sm:right-4"
-            >
-              &#8250;
-            </button>
-
-            {/* The 8 3D Cover-Flow Cards + Soft Gallery Floor Reflections (symmetrical circular horizon!) */}
-            {logos.map((item, idx) => {
-              const total = logos.length;
-              let offset = idx - coverIndex;
-              if (offset > total / 2) offset -= total;
-              if (offset < -total / 2) offset += total;
-              const abs = Math.abs(offset);
-              const isCenter = offset === 0;
-              const isOphelia = item.id === 'logo-ophelia';
-
-              // Symmetrical Apple Cover-Flow geometry: balanced wings on both left & right!
-              const sign = Math.sign(offset);
-              const translateX = isCenter
-                ? 0
-                : sign * (210 + (abs - 1) * 116);
-              const translateZ = isCenter ? 60 : -55 - (abs - 1) * 58;
-              const rotateY = isCenter ? 0 : -sign * Math.min(54, 42 + (abs - 1) * 4);
-              const scale = isCenter ? 1 : Math.max(0.62, 0.84 - (abs - 1) * 0.08);
-              const opacity = abs > 3 ? 0 : isCenter ? 1 : Math.max(0.32, 0.88 - (abs - 1) * 0.22);
-              const zIndex = 30 - abs;
-
-              return (
-                <div
-                  key={item.id}
-                  onMouseEnter={() => {
-                    if (isCenter && isOphelia) {
-                      scheduleBentoOpen(460);
-                    }
-                  }}
-                  onMouseLeave={() => {
-                    if (isOphelia) {
-                      cancelPendingBentoOpen();
-                    }
-                  }}
-                  style={{
-                    transform: `translate3d(${translateX}px, ${isCenter ? -14 : 0}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
-                    opacity,
-                    zIndex,
-                    pointerEvents: abs > 3 ? 'none' : 'auto',
-                  }}
-                  className="absolute flex flex-col items-center transition-all duration-550 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                >
-                  {/* Main Square Artwork Card */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (draggedRef.current) return;
-                      if (isCenter) {
-                        inspectLogo(item);
-                      } else {
-                        cancelPendingBentoOpen();
-                        setCoverIndex(idx);
-                      }
-                    }}
-                    aria-label={
-                      isCenter
-                        ? `Inspect ${item.title}`
-                        : `Bring ${item.title} to center`
-                    }
-                    className={`group relative h-[230px] w-[230px] cursor-pointer overflow-hidden rounded-[22px] border bg-white text-left transition-shadow duration-500 focus:outline-none sm:h-[285px] sm:w-[285px] md:h-[305px] md:w-[305px] ${
-                      isCenter
-                        ? 'border-black/12 shadow-[0_26px_65px_rgba(15,23,42,0.18)]'
-                        : 'border-black/8 shadow-[0_14px_34px_rgba(15,23,42,0.1)] hover:border-black/25'
-                    }`}
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      decoding="async"
-                      draggable={false}
-                      className={`h-full w-full object-cover transition-transform duration-700 ${
-                        isCenter ? 'group-hover:scale-[1.04]' : 'brightness-[0.94]'
-                      }`}
-                    />
-
-                    {/* Subtle Top-Right Brand Bento Pill on Centered Ophelia */}
-                    {isCenter && isOphelia && (
-                      <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full border border-[#f2d6a7]/50 bg-[#2a1222]/88 px-2.5 py-0.5 text-[11px] font-medium text-[#f8e7c9] shadow-sm backdrop-blur-sm">
-                        <span aria-hidden="true">&#10022;</span>
-                        <span>Brand Bento</span>
-                      </span>
-                    )}
-
-                    {/* Subtle Center Hover Inspect Pill */}
-                    {isCenter && (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute right-3.5 bottom-3.5 translate-y-1.5 rounded-full border border-white/30 bg-black/72 px-3 py-1 text-[11.5px] font-medium text-white opacity-0 backdrop-blur-sm transition-all duration-250 group-hover:translate-y-0 group-hover:opacity-100"
-                      >
-                        {isOphelia ? 'Open Bento ↗' : 'Inspect ↗'}
-                      </span>
-                    )}
-                  </button>
-
-                  {/* Delicate Soft Gallery Floor Reflection Beneath Card */}
-                  <div
+                {/* Live Cursor-Tracking Specular Studio Glare on Centered Card */}
+                {isCenter && (
+                  <span
                     aria-hidden="true"
-                    className="pointer-events-none mt-2 h-[54px] w-[230px] overflow-hidden rounded-[22px] opacity-[0.18] sm:w-[285px] md:w-[305px]"
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     style={{
-                      transform: 'scaleY(-1)',
-                      WebkitMaskImage:
-                        'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 88%)',
-                      maskImage:
-                        'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 88%)',
+                      background: `radial-gradient(280px circle at ${centerTilt.gx}% ${centerTilt.gy}%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.06) 42%, transparent 72%)`,
                     }}
-                  >
-                    <img
-                      src={item.image}
-                      alt=""
-                      aria-hidden="true"
-                      className="h-[230px] w-full object-cover sm:h-[285px] md:h-[305px]"
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Minimal Centered Dotted Horizon Scrubber + Active Brand Readout */}
-          <div className="mt-1 flex flex-col items-center gap-3">
-            <div className="flex items-center gap-2.5" role="tablist" aria-label="Select logo">
-              {logos.map((item, idx) => {
-                const active = idx === coverIndex;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-label={`Jump to ${item.title}`}
-                    title={item.title}
-                    onClick={() => {
-                      cancelPendingBentoOpen();
-                      setCoverIndex(idx);
-                    }}
-                    className={`cursor-pointer rounded-full transition-all duration-300 ${
-                      active
-                        ? 'h-2 w-7 bg-[#0a0a0a]'
-                        : 'h-2 w-2 bg-black/18 hover:bg-black/45'
-                    }`}
                   />
-                );
-              })}
+                )}
+
+                {/* Top-Right Ophelia Brand Bento Pill (when Ophelia is centered) */}
+                {isCenter && isOphelia && (
+                  <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full border border-[#f2d6a7]/55 bg-[#2a1222]/88 px-2.5 py-0.5 text-[11px] font-medium text-[#f8e7c9] shadow-sm backdrop-blur-sm">
+                    <span aria-hidden="true">&#10022;</span>
+                    <span>Brand Bento</span>
+                  </span>
+                )}
+
+                {/* Side Card Hover Peek Label */}
+                {isSideHovered && (
+                  <span className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl border border-white/25 bg-black/75 px-3 py-1.5 text-[11.5px] font-medium text-white backdrop-blur-sm">
+                    <span className="truncate">{item.title}</span>
+                    <span aria-hidden="true">{rawOffset > 0 ? '←' : '→'}</span>
+                  </span>
+                )}
+
+                {/* Centered Card Hover Inspect Pill */}
+                {isCenter && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-3.5 bottom-3.5 translate-y-1.5 rounded-full border border-white/30 bg-black/74 px-3 py-1 text-[11.5px] font-medium text-white opacity-0 backdrop-blur-sm transition-all duration-250 group-hover:translate-y-0 group-hover:opacity-100"
+                  >
+                    {isOphelia ? 'Open Brand Bento ↗' : 'Inspect Full Size ↗'}
+                  </span>
+                )}
+              </button>
+
+              {/* Soft Mirrored Gallery Floor Reflection */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none mt-2 h-[54px] w-[235px] overflow-hidden rounded-[22px] opacity-[0.17] sm:w-[290px] md:w-[312px]"
+                style={{
+                  transform: 'scaleY(-1)',
+                  WebkitMaskImage:
+                    'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 88%)',
+                  maskImage: 'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 88%)',
+                }}
+              >
+                <img
+                  src={item.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-[235px] w-full object-cover sm:h-[290px] md:h-[312px]"
+                />
+              </div>
             </div>
+          );
+        })}
+      </div>
 
-            {centeredLogo && (
-              <p className="inline-flex items-center gap-2 text-[13.5px] tracking-tight text-[#0a0a0a]">
-                <span className="font-mono text-[12px] text-black/45">
-                  {padIndex(coverIndex)}
-                </span>
-                <span className="font-medium">{centeredLogo.title}</span>
-                <span className="text-black/25">·</span>
-                <span className="text-black/55">{centeredLogo.subtitle}</span>
-              </p>
-            )}
-          </div>
+      {/* Minimal Interactive Dotted Horizon Scrubber + Active Brand DNA Readout */}
+      <div className="relative z-10 mt-1 flex flex-col items-center gap-3">
+        <div className="flex items-center gap-2.5" role="tablist" aria-label="Select logo">
+          {logos.map((item, idx) => {
+            const active = idx === coverIndex;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={`Jump to ${item.title}`}
+                title={item.title}
+                onClick={() => goToIndex(idx, idx >= coverIndex ? 1 : -1)}
+                className={`cursor-pointer rounded-full transition-all duration-300 ${
+                  active
+                    ? 'h-2 w-8 bg-[#0a0a0a]'
+                    : 'h-2 w-2 bg-black/18 hover:scale-125 hover:bg-black/48'
+                }`}
+              />
+            );
+          })}
         </div>
-      )}
 
-      {/* Choreographed 8-Tile Ophelia Brand Bento Modal (works in BOTH Concept 2 & Concept 4!) */}
+        {centeredLogo && (
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13.5px] tracking-tight text-[#0a0a0a]">
+            <span className="font-mono text-[12px] text-black/42">{padIndex(coverIndex)}</span>
+            <span className="font-medium">{centeredLogo.title}</span>
+            <span className="text-black/25">·</span>
+            <span className="text-black/55">{activeMeta.sector}</span>
+            <span className="hidden text-black/25 sm:inline">·</span>
+            <span className="hidden items-center gap-1 sm:inline-flex" aria-hidden="true">
+              {activeMeta.palette.map((hex) => (
+                <span
+                  key={hex}
+                  className="h-2.5 w-2.5 rounded-full ring-1 ring-black/12 transition-colors duration-300"
+                  style={{ backgroundColor: hex }}
+                />
+              ))}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Choreographed 8-Tile Ophelia Brand Bento Modal */}
       <OpheliaBentoModal
         open={bentoOpen}
         closing={bentoClosing}
