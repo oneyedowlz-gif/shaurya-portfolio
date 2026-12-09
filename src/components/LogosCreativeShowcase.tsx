@@ -7,6 +7,7 @@ import {
   type WheelEvent,
 } from 'react';
 import type { GraphicItem } from '../data/portfolio';
+import { BreakfastClubBentoModal } from './BreakfastClubBentoModal';
 import type { LightboxImage } from './Lightbox';
 import { OpheliaBentoModal } from './OpheliaBentoCard';
 
@@ -29,8 +30,8 @@ const BRAND_META: Record<string, CoverBrandMeta> = {
   },
   'logo-breakfast-club': {
     sector: 'Cafe & Brunch',
-    aura: 'rgba(244, 196, 48, 0.18)',
-    palette: ['#1D4E3E', '#F4C430', '#1E3A8A'],
+    aura: 'rgba(237, 181, 54, 0.2)',
+    palette: ['#0E3B26', '#FFD04F', '#F4EFE6'],
   },
   'logo-paint-pour': {
     sector: 'Art & Lounge',
@@ -99,12 +100,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   });
   const [stageParallaxX, setStageParallaxX] = useState<number>(0);
 
-  // Ophelia 8-Tile Brand Bento modal state
-  const [bentoOpen, setBentoOpen] = useState(false);
+  // Brand Bento modal state (supports Ophelia & The Breakfast Club)
+  const [activeBento, setActiveBento] = useState<'ophelia' | 'breakfast-club' | null>(null);
   const [bentoClosing, setBentoClosing] = useState(false);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const enteredBoardRef = useRef(false);
+  const bentoOpen = activeBento !== null;
 
   // Unlock Web Audio cleanly on first user gesture so permanent Click SFX works immediately
   useEffect(() => {
@@ -188,18 +190,21 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
     }
   }, []);
 
-  const openBentoNow = useCallback(() => {
-    clearTimers();
-    setBentoClosing(false);
-    setBentoOpen(true);
-  }, [clearTimers]);
+  const openBentoNow = useCallback(
+    (brand: 'ophelia' | 'breakfast-club') => {
+      clearTimers();
+      setBentoClosing(false);
+      setActiveBento(brand);
+    },
+    [clearTimers],
+  );
 
   const scheduleBentoOpen = useCallback(
-    (delayMs = 460) => {
+    (brand: 'ophelia' | 'breakfast-club', delayMs = 460) => {
       clearTimers();
       setBentoClosing(false);
       openTimerRef.current = setTimeout(() => {
-        setBentoOpen(true);
+        setActiveBento(brand);
       }, delayMs);
     },
     [clearTimers],
@@ -216,7 +221,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
     clearTimers();
     setBentoClosing(true);
     closeTimerRef.current = setTimeout(() => {
-      setBentoOpen(false);
+      setActiveBento(null);
       setBentoClosing(false);
       enteredBoardRef.current = false;
     }, 220);
@@ -260,7 +265,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   const inspectLogo = useCallback(
     (item: GraphicItem) => {
       if (item.id === 'logo-ophelia') {
-        openBentoNow();
+        openBentoNow('ophelia');
+        return;
+      }
+      if (item.id === 'logo-breakfast-club') {
+        openBentoNow('breakfast-club');
         return;
       }
       onPreviewImage({
@@ -385,7 +394,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
           </span>
           <span className="hidden h-px w-8 bg-black/12 sm:inline-block" aria-hidden="true" />
           <span className="hidden text-[12px] text-black/42 sm:inline">
-            Drag, swipe, or click any mark · Hover Ophelia for Brand Bento
+            Drag, swipe, or click any mark · Hover Ophelia or Breakfast Club for Brand Bento
           </span>
         </div>
       </div>
@@ -458,7 +467,12 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
           const offset = rawOffset + fractionalDrag;
           const abs = Math.abs(offset);
           const isCenter = rawOffset === 0;
-          const isOphelia = item.id === 'logo-ophelia';
+          const bentoKey: 'ophelia' | 'breakfast-club' | null =
+            item.id === 'logo-ophelia'
+              ? 'ophelia'
+              : item.id === 'logo-breakfast-club'
+                ? 'breakfast-club'
+                : null;
           const isSideHovered = !isCenter && hoveredSideIdx === idx;
 
           const sign = offset === 0 ? 0 : Math.sign(offset);
@@ -494,13 +508,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
               onMouseEnter={() => {
                 if (isCenter) {
                   hoveringCenterRef.current = true;
-                  if (isOphelia) scheduleBentoOpen(460);
+                  if (bentoKey) scheduleBentoOpen(bentoKey, 460);
                 } else {
                   setHoveredSideIdx(idx);
                 }
               }}
               onMouseLeave={() => {
-                if (isOphelia) cancelPendingBentoOpen();
+                if (bentoKey) cancelPendingBentoOpen();
                 if (isCenter) {
                   hoveringCenterRef.current = false;
                   setCenterTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
@@ -519,26 +533,46 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
               }}
               className="absolute flex flex-col items-center"
             >
-              {/* Hand-Drawn Sketchbook Hover Doodle resting in clean open whitespace pointing onto Ophelia */}
-              {isCenter && isOphelia && !bentoOpen && (
+              {/* Hand-Drawn Sketchbook Hover Doodle resting in clean open whitespace pointing onto Bento-enabled cards */}
+              {isCenter && bentoKey && !bentoOpen && (
                 <div
                   aria-hidden="true"
                   className="animate-doodle-float pointer-events-none absolute -top-[56px] right-0 z-40 flex flex-col items-start select-none sm:-top-[20px] sm:-right-[198px]"
                 >
-                  <div className="relative flex items-center gap-1.5 rounded-full border border-[#4a253b]/20 bg-[#fcf8f3]/96 px-3.5 py-1.5 shadow-[0_8px_22px_rgba(74,37,59,0.12)]">
-                    <span className="text-[11px] text-[#c89d66]">&#10022;</span>
+                  <div
+                    className={`relative flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 ${
+                      bentoKey === 'breakfast-club'
+                        ? 'border-[#0e3b26]/22 bg-[#f7f3ea]/96 shadow-[0_8px_22px_rgba(14,59,38,0.12)]'
+                        : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)]'
+                    }`}
+                  >
                     <span
-                      className="text-[22px] leading-none text-[#2d1424] sm:text-[24px]"
+                      className={`text-[11px] ${
+                        bentoKey === 'breakfast-club' ? 'text-[#edb536]' : 'text-[#c89d66]'
+                      }`}
+                    >
+                      &#10022;
+                    </span>
+                    <span
+                      className={`text-[22px] leading-none sm:text-[24px] ${
+                        bentoKey === 'breakfast-club' ? 'text-[#0e3b26]' : 'text-[#2d1424]'
+                      }`}
                       style={{
                         fontFamily: "'Pinyon Script', Georgia, 'Times New Roman', serif",
                       }}
                     >
                       Hover for bento
                     </span>
-                    <span className="text-[10px] text-[#c89d66]">&#10022;</span>
+                    <span
+                      className={`text-[10px] ${
+                        bentoKey === 'breakfast-club' ? 'text-[#edb536]' : 'text-[#c89d66]'
+                      }`}
+                    >
+                      &#10022;
+                    </span>
                   </div>
 
-                  {/* Hand-drawn looping sketchy arrow curving cleanly left onto Ophelia's upper-right edge */}
+                  {/* Hand-drawn looping sketchy arrow curving cleanly left onto the card's upper-right edge */}
                   <svg
                     width="96"
                     height="44"
@@ -548,21 +582,21 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                   >
                     <path
                       d="M84 4 C 74 20, 56 26, 48 15 C 43 8, 55 5, 53 16 C 50 28, 30 34, 9 32"
-                      stroke="#3b1b2f"
+                      stroke={bentoKey === 'breakfast-club' ? '#0e3b26' : '#3b1b2f'}
                       strokeWidth="1.9"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                     <path
                       d="M18 25 C 14 28.5, 11 30.5, 7.5 32 C 11.5 34, 15.5 36.2, 19.5 38.5"
-                      stroke="#3b1b2f"
+                      stroke={bentoKey === 'breakfast-club' ? '#0e3b26' : '#3b1b2f'}
                       strokeWidth="1.9"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                     <path
                       d="M87 22 L 88.3 25.4 L 91.7 26.7 L 88.3 28 L 87 31.4 L 85.7 28 L 82.3 26.7 L 85.7 25.4 Z"
-                      fill="#c89d66"
+                      fill={bentoKey === 'breakfast-club' ? '#edb536' : '#c89d66'}
                     />
                   </svg>
                 </div>
@@ -616,9 +650,15 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                   />
                 )}
 
-                {/* Top-Right Ophelia Brand Bento Pill (when Ophelia is centered) */}
-                {isCenter && isOphelia && (
-                  <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full border border-[#f2d6a7]/55 bg-[#2a1222]/88 px-2.5 py-0.5 text-[11px] font-medium text-[#f8e7c9] shadow-sm backdrop-blur-sm">
+                {/* Top-Right Brand Bento Pill (when Ophelia or The Breakfast Club is centered) */}
+                {isCenter && bentoKey && (
+                  <span
+                    className={`absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium shadow-sm backdrop-blur-sm ${
+                      bentoKey === 'breakfast-club'
+                        ? 'border-[#ffd04f]/65 bg-[#0e3b26]/90 text-[#fff3cc]'
+                        : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
+                    }`}
+                  >
                     <span aria-hidden="true">&#10022;</span>
                     <span>Brand Bento</span>
                   </span>
@@ -638,7 +678,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                     aria-hidden="true"
                     className="pointer-events-none absolute right-3.5 bottom-3.5 translate-y-1.5 rounded-full border border-white/30 bg-black/74 px-3 py-1 text-[11.5px] font-medium text-white opacity-0 backdrop-blur-sm transition-all duration-250 group-hover:translate-y-0 group-hover:opacity-100"
                   >
-                    {isOphelia ? 'Open Brand Bento ↗' : 'Inspect Full Size ↗'}
+                    {bentoKey ? 'Open Brand Bento ↗' : 'Inspect Full Size ↗'}
                   </span>
                 )}
               </button>
@@ -712,7 +752,27 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
 
       {/* Choreographed 8-Tile Ophelia Brand Bento Modal */}
       <OpheliaBentoModal
-        open={bentoOpen}
+        open={activeBento === 'ophelia'}
+        closing={bentoClosing}
+        onClose={closeBento}
+        onBoardEnter={() => {
+          enteredBoardRef.current = true;
+          clearTimers();
+          setBentoClosing(false);
+        }}
+        onBoardLeave={() => {
+          enteredBoardRef.current = false;
+          clearTimers();
+          closeTimerRef.current = setTimeout(() => {
+            closeBento();
+          }, 240);
+        }}
+        onPreviewImage={onPreviewImage}
+      />
+
+      {/* Choreographed 9-Tile The Breakfast Club Brand Bento Modal */}
+      <BreakfastClubBentoModal
+        open={activeBento === 'breakfast-club'}
         closing={bentoClosing}
         onClose={closeBento}
         onBoardEnter={() => {
