@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArtSelectBox } from './ArtSelectBox';
 import { CreativeMacroDeck3D } from './CreativeMacroDeck3D';
 import { OP1Synthesizer } from './OP1Synthesizer';
 import { SOFTWARE_TOOLS } from './SoftwareIcons';
@@ -155,7 +156,7 @@ export function ResumeShowcase() {
 
         <section className="rs-hero" aria-label="About Shaurya Rawat">
           <h1>
-            <span>Art</span>{' '}
+            <ArtSelectBox>Art</ArtSelectBox>
             <span>
               Designer<i aria-hidden="true" />
             </span>

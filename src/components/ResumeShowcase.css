@@ -119,9 +119,130 @@
   margin-left: -0.048em;
 }
 
-.resume-showcase h1 span {
+.resume-showcase h1 > span {
   display: block;
   white-space: nowrap;
+}
+
+/* Interactive Vector Transform Selection Grid around "Art" */
+.resume-showcase .rs-art-line {
+  display: block;
+  margin-bottom: 0.14em;
+}
+
+.resume-showcase .rs-art-select {
+  position: relative;
+  display: inline-block;
+  padding: 0.07em 0.17em 0.08em 0.1em;
+  border: 1.5px solid var(--blue);
+  background: rgba(39, 63, 245, 0.028);
+  transform-origin: left bottom;
+  user-select: none;
+  vertical-align: top;
+}
+
+.resume-showcase .rs-art-select.is-hovered,
+.resume-showcase .rs-art-select.is-dragging {
+  background: rgba(39, 63, 245, 0.048);
+  box-shadow: 0 0 0 1px rgba(39, 63, 245, 0.12);
+}
+
+.resume-showcase .rs-art-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(39, 63, 245, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(39, 63, 245, 0.085) 1px, transparent 1px);
+  background-size: 14px 14px;
+  z-index: 0;
+}
+
+.resume-showcase .rs-art-word {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+  line-height: 0.84;
+}
+
+.resume-showcase .rs-select-handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: #ffffff;
+  border: 1.5px solid var(--blue);
+  box-shadow: 0 1px 3px rgba(39, 63, 245, 0.18);
+  z-index: 3;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.resume-showcase .rs-select-handle:hover,
+.resume-showcase .rs-select-handle.is-active {
+  background: var(--blue);
+}
+
+.resume-showcase .rs-handle-nw {
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.resume-showcase .rs-handle-n {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.resume-showcase .rs-handle-ne {
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+.resume-showcase .rs-handle-e {
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+.resume-showcase .rs-handle-se {
+  bottom: 0;
+  right: 0;
+  transform: translate(50%, 50%);
+}
+.resume-showcase .rs-handle-s {
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+}
+.resume-showcase .rs-handle-sw {
+  bottom: 0;
+  left: 0;
+  transform: translate(-50%, 50%);
+}
+.resume-showcase .rs-handle-w {
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+.resume-showcase .rs-art-dims {
+  position: absolute;
+  top: -24px;
+  right: 0;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--blue);
+  color: #ffffff;
+  font: 500 10px/1.2 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  z-index: 4;
+}
+
+.resume-showcase .rs-art-dims.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .resume-showcase h1 i {
