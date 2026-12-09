@@ -247,16 +247,15 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
     [cancelPendingBentoOpen, logos.length, playTick],
   );
 
-  // Permanent smooth Auto-Scroll every 4 seconds (resets cleanly on manual switch; pauses during drag, Bento modal, or offscreen)
+  // Permanent smooth Auto-Scroll every 4 seconds (silent — SFX plays only on manual interaction!)
   useEffect(() => {
     if (bentoOpen || isDragging) return;
     const timer = window.setInterval(() => {
       if (!inViewRef.current || hoveringCenterRef.current) return;
       setCoverIndex((prev) => (prev + 1) % logos.length);
-      playTick(1, true);
     }, 4000);
     return () => window.clearInterval(timer);
-  }, [bentoOpen, isDragging, coverIndex, logos.length, playTick]);
+  }, [bentoOpen, isDragging, coverIndex, logos.length]);
 
   const inspectLogo = useCallback(
     (item: GraphicItem) => {
