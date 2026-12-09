@@ -80,7 +80,7 @@ export function GraphicsSection({ onPreviewImage }: GraphicsSectionProps) {
             })}
           </div>
           <span className="text-[14px] text-black/45">
-            Hover Ophelia or Breakfast Club for brand bento · Click any piece to inspect
+            Hover featured marks for brand bento · Click any piece to inspect
           </span>
         </div>
 

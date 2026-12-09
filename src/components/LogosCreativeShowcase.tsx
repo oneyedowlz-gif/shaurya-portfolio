@@ -10,6 +10,9 @@ import type { GraphicItem } from '../data/portfolio';
 import { BreakfastClubBentoModal } from './BreakfastClubBentoModal';
 import type { LightboxImage } from './Lightbox';
 import { OpheliaBentoModal } from './OpheliaBentoCard';
+import { PaintPourBentoModal } from './PaintPourBentoModal';
+
+type BentoBrandKey = 'ophelia' | 'breakfast-club' | 'paint-pour';
 
 interface LogosCreativeShowcaseProps {
   logos: GraphicItem[];
@@ -35,8 +38,8 @@ const BRAND_META: Record<string, CoverBrandMeta> = {
   },
   'logo-paint-pour': {
     sector: 'Art & Lounge',
-    aura: 'rgba(209, 109, 92, 0.18)',
-    palette: ['#6E2E1D', '#E8B7B2', '#F7EDE8'],
+    aura: 'rgba(168, 108, 132, 0.2)',
+    palette: ['#5A2A3C', '#A86C84', '#E8CBA8'],
   },
   'logo-plant-shack': {
     sector: 'Botanical Studio',
@@ -100,8 +103,8 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   });
   const [stageParallaxX, setStageParallaxX] = useState<number>(0);
 
-  // Brand Bento modal state (supports Ophelia & The Breakfast Club)
-  const [activeBento, setActiveBento] = useState<'ophelia' | 'breakfast-club' | null>(null);
+  // Brand Bento modal state (supports Ophelia, The Breakfast Club & Paint & Pour)
+  const [activeBento, setActiveBento] = useState<BentoBrandKey | null>(null);
   const [bentoClosing, setBentoClosing] = useState(false);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -191,7 +194,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   }, []);
 
   const openBentoNow = useCallback(
-    (brand: 'ophelia' | 'breakfast-club') => {
+    (brand: BentoBrandKey) => {
       clearTimers();
       setBentoClosing(false);
       setActiveBento(brand);
@@ -200,7 +203,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   );
 
   const scheduleBentoOpen = useCallback(
-    (brand: 'ophelia' | 'breakfast-club', delayMs = 460) => {
+    (brand: BentoBrandKey, delayMs = 460) => {
       clearTimers();
       setBentoClosing(false);
       openTimerRef.current = setTimeout(() => {
@@ -270,6 +273,10 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
       }
       if (item.id === 'logo-breakfast-club') {
         openBentoNow('breakfast-club');
+        return;
+      }
+      if (item.id === 'logo-paint-pour') {
+        openBentoNow('paint-pour');
         return;
       }
       onPreviewImage({
@@ -394,7 +401,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
           </span>
           <span className="hidden h-px w-8 bg-black/12 sm:inline-block" aria-hidden="true" />
           <span className="hidden text-[12px] text-black/42 sm:inline">
-            Drag, swipe, or click any mark · Hover Ophelia or Breakfast Club for Brand Bento
+            Drag, swipe, or click any mark · Hover featured marks for Brand Bento
           </span>
         </div>
       </div>
@@ -467,12 +474,14 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
           const offset = rawOffset + fractionalDrag;
           const abs = Math.abs(offset);
           const isCenter = rawOffset === 0;
-          const bentoKey: 'ophelia' | 'breakfast-club' | null =
+          const bentoKey: BentoBrandKey | null =
             item.id === 'logo-ophelia'
               ? 'ophelia'
               : item.id === 'logo-breakfast-club'
                 ? 'breakfast-club'
-                : null;
+                : item.id === 'logo-paint-pour'
+                  ? 'paint-pour'
+                  : null;
           const isSideHovered = !isCenter && hoveredSideIdx === idx;
 
           const sign = offset === 0 ? 0 : Math.sign(offset);
@@ -543,19 +552,29 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                     className={`relative flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 ${
                       bentoKey === 'breakfast-club'
                         ? 'border-[#0e3b26]/22 bg-[#f7f3ea]/96 shadow-[0_8px_22px_rgba(14,59,38,0.12)]'
-                        : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)]'
+                        : bentoKey === 'paint-pour'
+                          ? 'border-[#5a2a3c]/22 bg-[#faf4ee]/96 shadow-[0_8px_22px_rgba(90,42,60,0.12)]'
+                          : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)]'
                     }`}
                   >
                     <span
                       className={`text-[11px] ${
-                        bentoKey === 'breakfast-club' ? 'text-[#edb536]' : 'text-[#c89d66]'
+                        bentoKey === 'breakfast-club'
+                          ? 'text-[#edb536]'
+                          : bentoKey === 'paint-pour'
+                            ? 'text-[#a86c84]'
+                            : 'text-[#c89d66]'
                       }`}
                     >
                       &#10022;
                     </span>
                     <span
                       className={`text-[22px] leading-none sm:text-[24px] ${
-                        bentoKey === 'breakfast-club' ? 'text-[#0e3b26]' : 'text-[#2d1424]'
+                        bentoKey === 'breakfast-club'
+                          ? 'text-[#0e3b26]'
+                          : bentoKey === 'paint-pour'
+                            ? 'text-[#5a2a3c]'
+                            : 'text-[#2d1424]'
                       }`}
                       style={{
                         fontFamily: "'Pinyon Script', Georgia, 'Times New Roman', serif",
@@ -565,7 +584,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                     </span>
                     <span
                       className={`text-[10px] ${
-                        bentoKey === 'breakfast-club' ? 'text-[#edb536]' : 'text-[#c89d66]'
+                        bentoKey === 'breakfast-club'
+                          ? 'text-[#edb536]'
+                          : bentoKey === 'paint-pour'
+                            ? 'text-[#a86c84]'
+                            : 'text-[#c89d66]'
                       }`}
                     >
                       &#10022;
@@ -582,21 +605,39 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                   >
                     <path
                       d="M84 4 C 74 20, 56 26, 48 15 C 43 8, 55 5, 53 16 C 50 28, 30 34, 9 32"
-                      stroke={bentoKey === 'breakfast-club' ? '#0e3b26' : '#3b1b2f'}
+                      stroke={
+                        bentoKey === 'breakfast-club'
+                          ? '#0e3b26'
+                          : bentoKey === 'paint-pour'
+                            ? '#5a2a3c'
+                            : '#3b1b2f'
+                      }
                       strokeWidth="1.9"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                     <path
                       d="M18 25 C 14 28.5, 11 30.5, 7.5 32 C 11.5 34, 15.5 36.2, 19.5 38.5"
-                      stroke={bentoKey === 'breakfast-club' ? '#0e3b26' : '#3b1b2f'}
+                      stroke={
+                        bentoKey === 'breakfast-club'
+                          ? '#0e3b26'
+                          : bentoKey === 'paint-pour'
+                            ? '#5a2a3c'
+                            : '#3b1b2f'
+                      }
                       strokeWidth="1.9"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                     <path
                       d="M87 22 L 88.3 25.4 L 91.7 26.7 L 88.3 28 L 87 31.4 L 85.7 28 L 82.3 26.7 L 85.7 25.4 Z"
-                      fill={bentoKey === 'breakfast-club' ? '#edb536' : '#c89d66'}
+                      fill={
+                        bentoKey === 'breakfast-club'
+                          ? '#edb536'
+                          : bentoKey === 'paint-pour'
+                            ? '#a86c84'
+                            : '#c89d66'
+                      }
                     />
                   </svg>
                 </div>
@@ -650,13 +691,15 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                   />
                 )}
 
-                {/* Top-Right Brand Bento Pill (when Ophelia or The Breakfast Club is centered) */}
+                {/* Top-Right Brand Bento Pill (when Ophelia, Breakfast Club, or Paint & Pour is centered) */}
                 {isCenter && bentoKey && (
                   <span
                     className={`absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium shadow-sm backdrop-blur-sm ${
                       bentoKey === 'breakfast-club'
                         ? 'border-[#ffd04f]/65 bg-[#0e3b26]/90 text-[#fff3cc]'
-                        : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
+                        : bentoKey === 'paint-pour'
+                          ? 'border-[#e8cba8]/65 bg-[#5a2a3c]/90 text-[#faf4ee]'
+                          : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
                     }`}
                   >
                     <span aria-hidden="true">&#10022;</span>
@@ -773,6 +816,26 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
       {/* Choreographed 9-Tile The Breakfast Club Brand Bento Modal */}
       <BreakfastClubBentoModal
         open={activeBento === 'breakfast-club'}
+        closing={bentoClosing}
+        onClose={closeBento}
+        onBoardEnter={() => {
+          enteredBoardRef.current = true;
+          clearTimers();
+          setBentoClosing(false);
+        }}
+        onBoardLeave={() => {
+          enteredBoardRef.current = false;
+          clearTimers();
+          closeTimerRef.current = setTimeout(() => {
+            closeBento();
+          }, 240);
+        }}
+        onPreviewImage={onPreviewImage}
+      />
+
+      {/* Choreographed 9-Tile Paint & Pour Brand Bento Modal */}
+      <PaintPourBentoModal
+        open={activeBento === 'paint-pour'}
         closing={bentoClosing}
         onClose={closeBento}
         onBoardEnter={() => {
