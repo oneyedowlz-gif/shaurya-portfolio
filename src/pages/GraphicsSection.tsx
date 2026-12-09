@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { LightboxImage } from '../components/Lightbox';
 import { LogosCreativeShowcase } from '../components/LogosCreativeShowcase';
 import { Reveal } from '../components/Reveal';
-import { TiltCard } from '../components/TiltCard';
+import { SocialExhibitionWall } from '../components/SocialExhibitionWall';
 import { GRAPHIC_ITEMS, type GraphicItem } from '../data/portfolio';
 
 interface GraphicsSectionProps {
@@ -91,62 +91,10 @@ export function GraphicsSection({ onPreviewImage }: GraphicsSectionProps) {
           </div>
         )}
 
-        {/* Social Posts Grid */}
+        {/* Social Posts Interactive Exhibition Wall */}
         {otherItems.length > 0 && (
-          <div className={showLogosShowcase ? 'mt-14' : 'mt-10'}>
-            {showLogosShowcase && (
-              <div className="mb-6 flex items-baseline justify-between border-b border-black/8 pb-3">
-                <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-black/50">
-                  Social Posts
-                </p>
-                <span className="font-mono text-[12px] text-black/40">
-                  {otherItems.length} pieces
-                </span>
-              </div>
-            )}
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {otherItems.map((item, idx) => (
-                <Reveal key={item.id} delayMs={(idx % 4) * 50}>
-                  <TiltCard
-                    onClick={() =>
-                      onPreviewImage({
-                        src: item.image,
-                        title: item.title,
-                        subtitle: `${item.category} · ${item.subtitle}`,
-                      })
-                    }
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white text-left transition-colors duration-200 hover:border-black/30"
-                  >
-                    <div
-                      className={`relative w-full overflow-hidden bg-[#f4f4f5] ${
-                        item.aspect === 'portrait' ? 'aspect-[4/5]' : 'aspect-square'
-                      }`}
-                    >
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
-                      />
-                      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] text-[#0a0a0a] backdrop-blur-xs">
-                        {item.category}
-                      </span>
-                    </div>
-                    <div className="p-4">
-                      <h3
-                        className="text-[16px] tracking-tight text-[#0a0a0a]"
-                        style={{ fontFamily: 'var(--font-heading)' }}
-                      >
-                        {item.title}
-                      </h3>
-                      <p className="mt-0.5 text-[13px] text-black/55">{item.subtitle}</p>
-                    </div>
-                  </TiltCard>
-                </Reveal>
-              ))}
-            </div>
+          <div className={showLogosShowcase ? 'mt-16' : 'mt-10'}>
+            <SocialExhibitionWall items={otherItems} onPreviewImage={onPreviewImage} />
           </div>
         )}
       </div>

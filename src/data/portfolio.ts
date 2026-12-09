@@ -92,7 +92,7 @@ export const GRAPHIC_ITEMS: GraphicItem[] = [
     aspect: 'square',
   },
 
-  // 11 Instagram & Social Creatives
+  // 10 Instagram & Social Creatives
   {
     id: 'post-chanderi-silk',
     title: 'Chanderi Pure Pattu Silk',
@@ -132,15 +132,6 @@ export const GRAPHIC_ITEMS: GraphicItem[] = [
     subtitle: 'Fintech Social Visual',
     image: wixImg('0b43b5_7891e2657ef74cb4b5ff29af22fff02a~mv2.jpg'),
     aspect: 'portrait',
-  },
-  {
-    id: 'post-editorial-06',
-    title: 'Bridal Couture Feature',
-    category: 'Social Posts',
-    subtitle: 'Instagram Square Post',
-    image:
-      'https://static.wixstatic.com/media/0b43b5_91ea7b17942d475f92f6097fbb3f8ff7~mv2.jpg/v1/fill/w_261,h_261,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/0b43b5_91ea7b17942d475f92f6097fbb3f8ff7~mv2.jpg',
-    aspect: 'square',
   },
   {
     id: 'post-editorial-07',
