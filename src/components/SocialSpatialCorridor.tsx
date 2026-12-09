@@ -19,23 +19,25 @@ interface SpatialKeyframe {
   x: number;
   y: number;
   z: number;
+  rotX: number;
   rotY: number;
+  rotZ: number;
   scale: number;
   opacity: number;
   blur: number;
 }
 
-// Smoothly choreographed 3D Z-depth corridor spline matching the architectural gallery composition
+// Smoothly choreographed 3D Z-depth corridor spline with subtle pitch/roll poise that levels cleanly at center
 const CORRIDOR_KEYFRAMES: SpatialKeyframe[] = [
-  { offset: -2.8, x: -475, y: 36, z: -440, rotY: 22, scale: 0.34, opacity: 0, blur: 2.2 },
-  { offset: -2, x: -422, y: 22, z: -310, rotY: 17, scale: 0.48, opacity: 0.26, blur: 1.2 },
-  { offset: -1, x: -342, y: -12, z: -155, rotY: 13, scale: 0.71, opacity: 0.9, blur: 0 },
-  { offset: 0, x: -168, y: -6, z: 82, rotY: 6.5, scale: 1.0, opacity: 1, blur: 0 },
-  { offset: 1, x: 204, y: -116, z: -130, rotY: -9, scale: 0.67, opacity: 0.95, blur: 0 },
-  { offset: 2, x: 374, y: 78, z: -265, rotY: -12.5, scale: 0.52, opacity: 0.88, blur: 0.2 },
-  { offset: 3, x: 432, y: -48, z: -385, rotY: -15, scale: 0.4, opacity: 0.56, blur: 0.8 },
-  { offset: 4, x: 468, y: 18, z: -480, rotY: -17, scale: 0.3, opacity: 0.14, blur: 1.6 },
-  { offset: 4.8, x: 495, y: 34, z: -560, rotY: -19, scale: 0.24, opacity: 0, blur: 2.4 },
+  { offset: -2.8, x: -475, y: 36, z: -440, rotX: 3.5, rotY: 24, rotZ: -2.5, scale: 0.34, opacity: 0, blur: 2.2 },
+  { offset: -2, x: -422, y: 22, z: -310, rotX: 2.5, rotY: 18, rotZ: -1.8, scale: 0.48, opacity: 0.26, blur: 1.2 },
+  { offset: -1, x: -342, y: -12, z: -155, rotX: 1.5, rotY: 14, rotZ: -1.1, scale: 0.71, opacity: 0.9, blur: 0 },
+  { offset: 0, x: -168, y: -6, z: 86, rotX: 0, rotY: 6.5, rotZ: 0, scale: 1.0, opacity: 1, blur: 0 },
+  { offset: 1, x: 204, y: -116, z: -130, rotX: -2.8, rotY: -10, rotZ: 1.3, scale: 0.67, opacity: 0.95, blur: 0 },
+  { offset: 2, x: 374, y: 78, z: -265, rotX: 2.4, rotY: -14, rotZ: -1.2, scale: 0.52, opacity: 0.88, blur: 0.2 },
+  { offset: 3, x: 432, y: -48, z: -385, rotX: -2.2, rotY: -17, rotZ: 1.6, scale: 0.4, opacity: 0.56, blur: 0.8 },
+  { offset: 4, x: 468, y: 18, z: -480, rotX: 1.8, rotY: -19, rotZ: -1.4, scale: 0.3, opacity: 0.14, blur: 1.6 },
+  { offset: 4.8, x: 495, y: 34, z: -560, rotX: 2.2, rotY: -22, rotZ: 0, scale: 0.24, opacity: 0, blur: 2.4 },
 ];
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -43,7 +45,17 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 function sampleCorridorPose(offset: number): Omit<SpatialKeyframe, 'offset'> {
   if (offset <= CORRIDOR_KEYFRAMES[0].offset) {
     const k = CORRIDOR_KEYFRAMES[0];
-    return { x: k.x, y: k.y, z: k.z, rotY: k.rotY, scale: k.scale, opacity: k.opacity, blur: k.blur };
+    return {
+      x: k.x,
+      y: k.y,
+      z: k.z,
+      rotX: k.rotX,
+      rotY: k.rotY,
+      rotZ: k.rotZ,
+      scale: k.scale,
+      opacity: k.opacity,
+      blur: k.blur,
+    };
   }
   const last = CORRIDOR_KEYFRAMES[CORRIDOR_KEYFRAMES.length - 1];
   if (offset >= last.offset) {
@@ -51,7 +63,9 @@ function sampleCorridorPose(offset: number): Omit<SpatialKeyframe, 'offset'> {
       x: last.x,
       y: last.y,
       z: last.z,
+      rotX: last.rotX,
       rotY: last.rotY,
+      rotZ: last.rotZ,
       scale: last.scale,
       opacity: last.opacity,
       blur: last.blur,
@@ -66,25 +80,31 @@ function sampleCorridorPose(offset: number): Omit<SpatialKeyframe, 'offset'> {
         x: lerp(a.x, b.x, t),
         y: lerp(a.y, b.y, t),
         z: lerp(a.z, b.z, t),
+        rotX: lerp(a.rotX, b.rotX, t),
         rotY: lerp(a.rotY, b.rotY, t),
+        rotZ: lerp(a.rotZ, b.rotZ, t),
         scale: lerp(a.scale, b.scale, t),
         opacity: lerp(a.opacity, b.opacity, t),
         blur: lerp(a.blur, b.blur, t),
       };
     }
   }
-  return { x: 0, y: 0, z: 0, rotY: 0, scale: 1, opacity: 1, blur: 0 };
+  return { x: 0, y: 0, z: 0, rotX: 0, rotY: 0, rotZ: 0, scale: 1, opacity: 1, blur: 0 };
 }
 
 const padIndex = (i: number) => String(i + 1).padStart(2, '0');
 
 export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCorridorProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const wheelLockRef = useRef<number>(0);
+  const inViewRef = useRef<boolean>(true);
+  const hoveringCardRef = useRef<boolean>(false);
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [hoveredBgIdx, setHoveredBgIdx] = useState<number | null>(null);
+  const [isPausedByHover, setIsPausedByHover] = useState<boolean>(false);
   const [dragDeltaPx, setDragDeltaPx] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [cameraParallax, setCameraParallax] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -97,6 +117,31 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
 
   const dragStartXRef = useRef<number | null>(null);
   const draggedRef = useRef<boolean>(false);
+
+  // Track viewport visibility so 4s auto-shuffle pauses gracefully when scrolled offscreen
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        inViewRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { rootMargin: '80px' },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  // Silent 4-second auto-shuffle through the 3D corridor (pauses while hovering a card or dragging)
+  useEffect(() => {
+    if (items.length <= 1 || isDragging || isPausedByHover) return;
+    const timer = window.setInterval(() => {
+      if (!inViewRef.current || hoveringCardRef.current) return;
+      setActiveIndex((prev) => (prev + 1) % items.length);
+      setHeroTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [items.length, isDragging, isPausedByHover, activeIndex]);
 
   // Subtle tactile Web Audio tick strictly on manual user interactions
   const playStepSound = useCallback((dir: 1 | -1 = 1) => {
@@ -151,13 +196,12 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
     [items.length, playStepSound],
   );
 
-  // Clean pointer drag-to-glide through the 3D Z-corridor
+  // Clean pointer drag-to-glide through the 3D Z-corridor (only enters drag state after 10px movement so clicks stay instant!)
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     if ((e.target as HTMLElement).closest('button[data-rail="true"]')) return;
     dragStartXRef.current = e.clientX;
     draggedRef.current = false;
-    setIsDragging(true);
     setDragDeltaPx(0);
   };
 
@@ -172,7 +216,11 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
 
     if (dragStartXRef.current === null) return;
     const dx = e.clientX - dragStartXRef.current;
-    if (Math.abs(dx) > 6) draggedRef.current = true;
+    if (!draggedRef.current && Math.abs(dx) > 10) {
+      draggedRef.current = true;
+      setIsDragging(true);
+    }
+    if (!draggedRef.current) return;
 
     const STEP_PX = 150;
     if (Math.abs(dx) >= STEP_PX) {
@@ -255,16 +303,27 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
   if (!activeItem) return null;
 
   return (
-    <div className="relative bg-[#ffffff]">
+    <div ref={containerRef} className="relative bg-[#ffffff]">
       {/* Minimal Studio Header Strip */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-black/8 pb-3">
         <div className="flex items-center gap-3">
           <p className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-black/50">
             Social Posts · {padIndex(activeIndex)} / {padIndex(items.length - 1)}
           </p>
-          <span className="hidden h-px w-6 bg-black/12 sm:inline-block" aria-hidden="true" />
+          {/* Subtle 4-second live auto-shuffle progress hairline */}
+          <span
+            aria-hidden="true"
+            className="hidden h-[2px] w-12 overflow-hidden rounded-full bg-black/10 sm:inline-block"
+          >
+            {!isPausedByHover && !isDragging && (
+              <span
+                key={`prog-${activeIndex}`}
+                className="animate-corridor-timer block h-full w-full bg-[#273ff5]"
+              />
+            )}
+          </span>
           <span className="hidden text-[12px] text-black/42 sm:inline">
-            Spatial 3D Corridor · Drag, swipe, or click any print to glide forward
+            Auto-shuffles every 4s · Click any print or drag to glide
           </span>
         </div>
 
@@ -300,6 +359,8 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
         onPointerLeave={() => {
           setCameraParallax({ x: 0, y: 0 });
           setHoveredBgIdx(null);
+          hoveringCardRef.current = false;
+          setIsPausedByHover(false);
         }}
         onWheel={handleWheel}
         onKeyDown={handleKeyDown}
@@ -340,31 +401,45 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
             const camY = -cameraParallax.y * 10 * depthFactor;
 
             const finalX = pose.x + camX;
-            const finalY = pose.y + camY + (isBgHovered ? -8 : 0);
-            const finalZ = pose.z + (isBgHovered ? 38 : 0);
-            const finalRotY = isHero ? pose.rotY + heroTilt.ry * 0.65 : isBgHovered ? pose.rotY * 0.72 : pose.rotY;
-            const finalRotX = isHero ? heroTilt.rx * 0.65 : 0;
-            const finalScale = pose.scale * (isBgHovered ? 1.055 : 1);
-            const zIndex = isHero ? 40 : Math.max(2, 34 - Math.round(Math.abs(offset) * 6)) + (isBgHovered ? 4 : 0);
+            const finalY = pose.y + camY + (isBgHovered ? -10 : 0);
+            const finalZ = pose.z + (isBgHovered ? 52 : 0);
+            const finalRotX = isHero
+              ? pose.rotX + heroTilt.rx * 0.72
+              : isBgHovered
+                ? pose.rotX * 0.4
+                : pose.rotX;
+            const finalRotY = isHero
+              ? pose.rotY + heroTilt.ry * 0.72
+              : isBgHovered
+                ? pose.rotY * 0.62
+                : pose.rotY;
+            const finalRotZ = isHero ? 0 : isBgHovered ? 0 : pose.rotZ;
+            const finalScale = pose.scale * (isBgHovered ? 1.07 : 1);
+            const zIndex = isHero ? 40 : Math.max(2, 34 - Math.round(Math.abs(offset) * 6)) + (isBgHovered ? 5 : 0);
 
             return (
               <div
                 key={item.id}
                 onMouseEnter={() => {
+                  hoveringCardRef.current = true;
+                  setIsPausedByHover(true);
                   if (!isHero && !isDragging) setHoveredBgIdx(idx);
                 }}
                 onMouseLeave={() => {
+                  hoveringCardRef.current = false;
+                  setIsPausedByHover(false);
                   if (!isHero) setHoveredBgIdx((curr) => (curr === idx ? null : curr));
                 }}
                 style={{
-                  transform: `translate3d(${finalX.toFixed(1)}px, ${finalY.toFixed(1)}px, ${finalZ.toFixed(1)}px) rotateX(${finalRotX.toFixed(2)}deg) rotateY(${finalRotY.toFixed(2)}deg) scale(${finalScale.toFixed(3)})`,
-                  opacity: isBgHovered ? Math.min(1, pose.opacity + 0.14) : pose.opacity,
+                  transform: `translate3d(${finalX.toFixed(1)}px, ${finalY.toFixed(1)}px, ${finalZ.toFixed(1)}px) rotateX(${finalRotX.toFixed(2)}deg) rotateY(${finalRotY.toFixed(2)}deg) rotateZ(${finalRotZ.toFixed(2)}deg) scale(${finalScale.toFixed(3)})`,
+                  opacity: isBgHovered ? Math.min(1, pose.opacity + 0.18) : pose.opacity,
                   filter: pose.blur > 0.05 && !isBgHovered ? `blur(${pose.blur.toFixed(2)}px)` : 'none',
                   zIndex,
                   pointerEvents: isVisible ? 'auto' : 'none',
+                  willChange: 'transform, opacity',
                   transition: isDragging
                     ? 'opacity 140ms ease'
-                    : 'transform 640ms cubic-bezier(0.22, 1, 0.36, 1), opacity 480ms ease, filter 480ms ease',
+                    : 'transform 900ms cubic-bezier(0.16, 1, 0.3, 1), opacity 680ms cubic-bezier(0.22, 1, 0.36, 1), filter 680ms ease',
                 }}
                 className="absolute flex flex-col items-center"
               >
@@ -375,7 +450,10 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
                     isHero ? () => setHeroTilt({ rx: 0, ry: 0, gx: 50, gy: 40 }) : undefined
                   }
                   onClick={() => {
-                    if (draggedRef.current) return;
+                    if (draggedRef.current) {
+                      draggedRef.current = false;
+                      return;
+                    }
                     if (isHero) {
                       onPreviewImage({
                         src: item.image,
@@ -391,10 +469,12 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
                       ? `Inspect ${item.title} full size`
                       : `Bring ${item.title} to foreground`
                   }
-                  className={`group relative aspect-[4/5] w-[295px] cursor-pointer overflow-hidden rounded-[14px] bg-[#f4f4f2] text-left focus:outline-none lg:w-[310px] ${
+                  className={`group relative aspect-[4/5] w-[295px] cursor-pointer overflow-hidden rounded-[14px] bg-[#f4f4f2] text-left transition-shadow duration-400 focus:outline-none lg:w-[310px] ${
                     isHero
                       ? 'ring-1 ring-black/8 shadow-[0_32px_70px_rgba(15,23,42,0.18)]'
-                      : 'ring-1 ring-black/6 shadow-[0_20px_46px_rgba(15,23,42,0.12)]'
+                      : isBgHovered
+                        ? 'ring-2 ring-[#273ff5]/45 shadow-[0_26px_54px_rgba(39,63,245,0.16)]'
+                        : 'ring-1 ring-black/6 shadow-[0_20px_46px_rgba(15,23,42,0.12)]'
                   }`}
                 >
                   <img
@@ -469,7 +549,15 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
         {/* Floating Editorial Campaign Typography Placard beside the Foreground Hero Poster */}
         <div
           key={activeItem.id}
-          className="pointer-events-auto absolute bottom-[106px] left-[calc(50%+6px)] z-45 max-w-[186px] transition-all duration-300 lg:left-[calc(50%+12px)] lg:max-w-[196px]"
+          onMouseEnter={() => {
+            hoveringCardRef.current = true;
+            setIsPausedByHover(true);
+          }}
+          onMouseLeave={() => {
+            hoveringCardRef.current = false;
+            setIsPausedByHover(false);
+          }}
+          className="animate-placard-in pointer-events-auto absolute bottom-[106px] left-[calc(50%+6px)] z-45 max-w-[186px] lg:left-[calc(50%+12px)] lg:max-w-[196px]"
         >
           <p className="font-mono text-[22px] font-semibold tracking-tight text-[#273ff5]">
             {padIndex(activeIndex)}
