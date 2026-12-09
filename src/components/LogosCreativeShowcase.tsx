@@ -7,12 +7,13 @@ import {
   type WheelEvent,
 } from 'react';
 import type { GraphicItem } from '../data/portfolio';
+import { BomberHeadBentoModal } from './BomberHeadBentoModal';
 import { BreakfastClubBentoModal } from './BreakfastClubBentoModal';
 import type { LightboxImage } from './Lightbox';
 import { OpheliaBentoModal } from './OpheliaBentoCard';
 import { PaintPourBentoModal } from './PaintPourBentoModal';
 
-type BentoBrandKey = 'ophelia' | 'breakfast-club' | 'paint-pour';
+type BentoBrandKey = 'ophelia' | 'breakfast-club' | 'paint-pour' | 'bomber-head';
 
 interface LogosCreativeShowcaseProps {
   logos: GraphicItem[];
@@ -52,9 +53,9 @@ const BRAND_META: Record<string, CoverBrandMeta> = {
     palette: ['#FF5C5C', '#3B82F6', '#FACC15'],
   },
   'logo-bomber-head': {
-    sector: 'Streetwear Label',
-    aura: 'rgba(39, 39, 42, 0.14)',
-    palette: ['#0A0A0C', '#52525B', '#F4F4F5'],
+    sector: 'Creative Agency',
+    aura: 'rgba(255, 90, 31, 0.17)',
+    palette: ['#FF5A1F', '#0C0C0C', '#F5F5F2'],
   },
   'logo-malibu-suites': {
     sector: 'Boutique Hotel',
@@ -250,6 +251,10 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
       }
       if (item.id === 'logo-paint-pour') {
         openBentoNow('paint-pour');
+        return;
+      }
+      if (item.id === 'logo-bomber-head') {
+        openBentoNow('bomber-head');
         return;
       }
       onPreviewImage({
@@ -454,7 +459,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                 ? 'breakfast-club'
                 : item.id === 'logo-paint-pour'
                   ? 'paint-pour'
-                  : null;
+                  : item.id === 'logo-bomber-head'
+                    ? 'bomber-head'
+                    : null;
           const isSideHovered = !isCenter && hoveredSideIdx === idx;
 
           const sign = offset === 0 ? 0 : Math.sign(offset);
@@ -530,7 +537,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                         ? 'border-[#0e3b26]/22 bg-[#f7f3ea]/96 shadow-[0_8px_22px_rgba(14,59,38,0.12)] hover:border-[#0e3b26]/55 hover:shadow-[0_12px_28px_rgba(14,59,38,0.2)]'
                         : bentoKey === 'paint-pour'
                           ? 'border-[#5a2a3c]/22 bg-[#faf4ee]/96 shadow-[0_8px_22px_rgba(90,42,60,0.12)] hover:border-[#5a2a3c]/55 hover:shadow-[0_12px_28px_rgba(90,42,60,0.2)]'
-                          : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)] hover:border-[#4a253b]/55 hover:shadow-[0_12px_28px_rgba(74,37,59,0.2)]'
+                          : bentoKey === 'bomber-head'
+                            ? 'border-[#ff5a1f]/35 bg-[#f5f5f2]/96 shadow-[0_8px_22px_rgba(255,90,31,0.15)] hover:border-[#ff5a1f]/75 hover:shadow-[0_12px_28px_rgba(255,90,31,0.25)]'
+                            : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)] hover:border-[#4a253b]/55 hover:shadow-[0_12px_28px_rgba(74,37,59,0.2)]'
                     }`}
                   >
                     <span
@@ -540,7 +549,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? 'text-[#edb536]'
                           : bentoKey === 'paint-pour'
                             ? 'text-[#a86c84]'
-                            : 'text-[#c89d66]'
+                            : bentoKey === 'bomber-head'
+                              ? 'text-[#ff5a1f]'
+                              : 'text-[#c89d66]'
                       }`}
                     >
                       &#10022;
@@ -551,7 +562,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? 'text-[#0e3b26]'
                           : bentoKey === 'paint-pour'
                             ? 'text-[#5a2a3c]'
-                            : 'text-[#2d1424]'
+                            : bentoKey === 'bomber-head'
+                              ? 'text-[#0c0c0c]'
+                              : 'text-[#2d1424]'
                       }`}
                       style={{
                         fontFamily: "'Pinyon Script', Georgia, 'Times New Roman', serif",
@@ -566,7 +579,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? 'text-[#edb536]'
                           : bentoKey === 'paint-pour'
                             ? 'text-[#a86c84]'
-                            : 'text-[#c89d66]'
+                            : bentoKey === 'bomber-head'
+                              ? 'text-[#ff5a1f]'
+                              : 'text-[#c89d66]'
                       }`}
                     >
                       &#10022;
@@ -589,7 +604,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? '#0e3b26'
                           : bentoKey === 'paint-pour'
                             ? '#5a2a3c'
-                            : '#3b1b2f'
+                            : bentoKey === 'bomber-head'
+                              ? '#0c0c0c'
+                              : '#3b1b2f'
                       }
                       strokeWidth="1.9"
                       strokeLinecap="round"
@@ -602,7 +619,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? '#0e3b26'
                           : bentoKey === 'paint-pour'
                             ? '#5a2a3c'
-                            : '#3b1b2f'
+                            : bentoKey === 'bomber-head'
+                              ? '#0c0c0c'
+                              : '#3b1b2f'
                       }
                       strokeWidth="1.9"
                       strokeLinecap="round"
@@ -615,7 +634,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? '#edb536'
                           : bentoKey === 'paint-pour'
                             ? '#a86c84'
-                            : '#c89d66'
+                            : bentoKey === 'bomber-head'
+                              ? '#ff5a1f'
+                              : '#c89d66'
                       }
                     />
                   </svg>
@@ -673,7 +694,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                   />
                 )}
 
-                {/* Top-Right Brand Bento Pill (when Ophelia, Breakfast Club, or Paint & Pour is centered) */}
+                {/* Top-Right Brand Bento Pill (when Ophelia, Breakfast Club, Paint & Pour, or Bomber Head is centered) */}
                 {isCenter && bentoKey && (
                   <span
                     className={`absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium shadow-sm backdrop-blur-sm ${
@@ -681,7 +702,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                         ? 'border-[#ffd04f]/65 bg-[#0e3b26]/90 text-[#fff3cc]'
                         : bentoKey === 'paint-pour'
                           ? 'border-[#e8cba8]/65 bg-[#5a2a3c]/90 text-[#faf4ee]'
-                          : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
+                          : bentoKey === 'bomber-head'
+                            ? 'border-[#ff5a1f]/75 bg-[#0c0c0c]/92 text-[#ff8659]'
+                            : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
                     }`}
                   >
                     <span aria-hidden="true">&#10022;</span>
@@ -802,6 +825,14 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
         onClose={closeBento}
         onBoardEnter={() => {}}
         onBoardLeave={() => {}}
+        onPreviewImage={onPreviewImage}
+      />
+
+      {/* Choreographed 8-Tile Bomber Head Brand Bento Modal */}
+      <BomberHeadBentoModal
+        open={activeBento === 'bomber-head'}
+        closing={bentoClosing}
+        onClose={closeBento}
         onPreviewImage={onPreviewImage}
       />
     </div>
