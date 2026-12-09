@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { LightboxImage } from '../components/Lightbox';
 import { LogosCreativeShowcase } from '../components/LogosCreativeShowcase';
 import { Reveal } from '../components/Reveal';
-import { SocialExhibitionWall } from '../components/SocialExhibitionWall';
+import { SocialSpatialCorridor } from '../components/SocialSpatialCorridor';
 import { GRAPHIC_ITEMS, type GraphicItem } from '../data/portfolio';
 
 interface GraphicsSectionProps {
@@ -91,10 +91,10 @@ export function GraphicsSection({ onPreviewImage }: GraphicsSectionProps) {
           </div>
         )}
 
-        {/* Social Posts Interactive Exhibition Wall */}
+        {/* Social Posts — 3D Floating Spatial Depth Corridor */}
         {otherItems.length > 0 && (
           <div className={showLogosShowcase ? 'mt-16' : 'mt-10'}>
-            <SocialExhibitionWall items={otherItems} onPreviewImage={onPreviewImage} />
+            <SocialSpatialCorridor items={otherItems} onPreviewImage={onPreviewImage} />
           </div>
         )}
       </div>
