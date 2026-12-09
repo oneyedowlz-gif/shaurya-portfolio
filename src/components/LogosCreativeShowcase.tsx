@@ -103,12 +103,10 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   });
   const [stageParallaxX, setStageParallaxX] = useState<number>(0);
 
-  // Brand Bento modal state (supports Ophelia, The Breakfast Club & Paint & Pour)
+  // Brand Bento modal state (click-to-open for Ophelia, The Breakfast Club & Paint & Pour)
   const [activeBento, setActiveBento] = useState<BentoBrandKey | null>(null);
   const [bentoClosing, setBentoClosing] = useState(false);
-  const openTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const enteredBoardRef = useRef(false);
   const bentoOpen = activeBento !== null;
 
   // Unlock Web Audio cleanly on first user gesture so permanent Click SFX works immediately
@@ -183,10 +181,6 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   }, []);
 
   const clearTimers = useCallback(() => {
-    if (openTimerRef.current !== undefined) {
-      clearTimeout(openTimerRef.current);
-      openTimerRef.current = undefined;
-    }
     if (closeTimerRef.current !== undefined) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = undefined;
@@ -202,31 +196,12 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
     [clearTimers],
   );
 
-  const scheduleBentoOpen = useCallback(
-    (brand: BentoBrandKey, delayMs = 460) => {
-      clearTimers();
-      setBentoClosing(false);
-      openTimerRef.current = setTimeout(() => {
-        setActiveBento(brand);
-      }, delayMs);
-    },
-    [clearTimers],
-  );
-
-  const cancelPendingBentoOpen = useCallback(() => {
-    if (openTimerRef.current !== undefined) {
-      clearTimeout(openTimerRef.current);
-      openTimerRef.current = undefined;
-    }
-  }, []);
-
   const closeBento = useCallback(() => {
     clearTimers();
     setBentoClosing(true);
     closeTimerRef.current = setTimeout(() => {
       setActiveBento(null);
       setBentoClosing(false);
-      enteredBoardRef.current = false;
     }, 220);
   }, [clearTimers]);
 
@@ -234,7 +209,6 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
 
   const goToIndex = useCallback(
     (nextIdx: number, dir: 1 | -1 = 1) => {
-      cancelPendingBentoOpen();
       const safe = ((nextIdx % logos.length) + logos.length) % logos.length;
       setCoverIndex((prev) => {
         if (prev !== safe) playTick(dir);
@@ -242,17 +216,16 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
       });
       setCenterTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
     },
-    [cancelPendingBentoOpen, logos.length, playTick],
+    [logos.length, playTick],
   );
 
   const stepCover = useCallback(
     (dir: 1 | -1) => {
-      cancelPendingBentoOpen();
       playTick(dir);
       setCoverIndex((prev) => (prev + dir + logos.length) % logos.length);
       setCenterTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
     },
-    [cancelPendingBentoOpen, logos.length, playTick],
+    [logos.length, playTick],
   );
 
   // Permanent smooth Auto-Scroll every 4 seconds (silent — SFX plays only on manual interaction!)
@@ -288,14 +261,12 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
     [onPreviewImage, openBentoNow],
   );
 
-  // Continuous fluid drag-to-scrub on the 3D horizon
+  // Continuous fluid drag-to-scrub on the 3D horizon (engages past 10px so clicks open Bento instantly!)
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button[data-nav="true"]')) return;
     dragStartXRef.current = e.clientX;
     draggedRef.current = false;
-    setIsDragging(true);
     setDragDeltaPx(0);
-    cancelPendingBentoOpen();
   };
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -309,9 +280,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
 
     if (dragStartXRef.current === null) return;
     const dx = e.clientX - dragStartXRef.current;
-    if (Math.abs(dx) > 6) {
+    if (!draggedRef.current && Math.abs(dx) > 10) {
       draggedRef.current = true;
+      setIsDragging(true);
     }
+    if (!draggedRef.current) return;
 
     // Live fractional scrub; step smoothly each 135px dragged!
     const STEP_PX = 135;
@@ -401,7 +374,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
           </span>
           <span className="hidden h-px w-8 bg-black/12 sm:inline-block" aria-hidden="true" />
           <span className="hidden text-[12px] text-black/42 sm:inline">
-            Drag, swipe, or click any mark · Hover featured marks for Brand Bento
+            Drag, swipe, or click any mark · Click featured marks for Brand Bento
           </span>
         </div>
       </div>
@@ -517,13 +490,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
               onMouseEnter={() => {
                 if (isCenter) {
                   hoveringCenterRef.current = true;
-                  if (bentoKey) scheduleBentoOpen(bentoKey, 460);
                 } else {
                   setHoveredSideIdx(idx);
                 }
               }}
               onMouseLeave={() => {
-                if (bentoKey) cancelPendingBentoOpen();
                 if (isCenter) {
                   hoveringCenterRef.current = false;
                   setCenterTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
@@ -580,7 +551,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                         fontFamily: "'Pinyon Script', Georgia, 'Times New Roman', serif",
                       }}
                     >
-                      Hover for bento
+                      Click for bento
                     </span>
                     <span
                       className={`text-[10px] ${
@@ -648,7 +619,10 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                 type="button"
                 onMouseMove={isCenter ? handleCenterCardMouseMove : undefined}
                 onClick={() => {
-                  if (draggedRef.current) return;
+                  if (draggedRef.current) {
+                    draggedRef.current = false;
+                    return;
+                  }
                   if (isCenter) {
                     inspectLogo(item);
                   } else {
@@ -793,23 +767,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
         )}
       </div>
 
-      {/* Choreographed 8-Tile Ophelia Brand Bento Modal */}
+      {/* Choreographed 8-Tile Ophelia Brand Bento Modal (Click-to-open, closes via × / backdrop / Esc) */}
       <OpheliaBentoModal
         open={activeBento === 'ophelia'}
         closing={bentoClosing}
         onClose={closeBento}
-        onBoardEnter={() => {
-          enteredBoardRef.current = true;
-          clearTimers();
-          setBentoClosing(false);
-        }}
-        onBoardLeave={() => {
-          enteredBoardRef.current = false;
-          clearTimers();
-          closeTimerRef.current = setTimeout(() => {
-            closeBento();
-          }, 240);
-        }}
+        onBoardEnter={() => {}}
+        onBoardLeave={() => {}}
         onPreviewImage={onPreviewImage}
       />
 
@@ -818,18 +782,8 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
         open={activeBento === 'breakfast-club'}
         closing={bentoClosing}
         onClose={closeBento}
-        onBoardEnter={() => {
-          enteredBoardRef.current = true;
-          clearTimers();
-          setBentoClosing(false);
-        }}
-        onBoardLeave={() => {
-          enteredBoardRef.current = false;
-          clearTimers();
-          closeTimerRef.current = setTimeout(() => {
-            closeBento();
-          }, 240);
-        }}
+        onBoardEnter={() => {}}
+        onBoardLeave={() => {}}
         onPreviewImage={onPreviewImage}
       />
 
@@ -838,18 +792,8 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
         open={activeBento === 'paint-pour'}
         closing={bentoClosing}
         onClose={closeBento}
-        onBoardEnter={() => {
-          enteredBoardRef.current = true;
-          clearTimers();
-          setBentoClosing(false);
-        }}
-        onBoardLeave={() => {
-          enteredBoardRef.current = false;
-          clearTimers();
-          closeTimerRef.current = setTimeout(() => {
-            closeBento();
-          }, 240);
-        }}
+        onBoardEnter={() => {}}
+        onBoardLeave={() => {}}
         onPreviewImage={onPreviewImage}
       />
     </div>
