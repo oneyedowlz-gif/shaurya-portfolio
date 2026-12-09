@@ -180,3 +180,17 @@ body {
 .animate-gold-sheen {
   animation: ophelia-gold-sheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
 }
+
+@keyframes doodle-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(1deg);
+  }
+}
+
+.animate-doodle-float {
+  animation: doodle-float 2.8s ease-in-out infinite;
+}

@@ -392,7 +392,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
       </div>
 
       {/* Delicate Centered Calligraphic Editorial Heading */}
-      <div className="relative z-10 mb-2 text-center">
+      <div className="relative z-10 mb-5 text-center sm:mb-7">
         <h3
           className="font-normal tracking-[0.01em] text-[#1d2b4f]"
           style={{
@@ -520,6 +520,55 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
               }}
               className="absolute flex flex-col items-center"
             >
+              {/* Hand-Drawn Sketchbook Hover Doodle resting in clean open whitespace pointing onto Ophelia */}
+              {isCenter && isOphelia && !bentoOpen && (
+                <div
+                  aria-hidden="true"
+                  className="animate-doodle-float pointer-events-none absolute -top-[56px] right-0 z-40 flex flex-col items-start select-none sm:-top-[20px] sm:-right-[198px]"
+                >
+                  <div className="relative flex items-center gap-1.5 rounded-full border border-[#4a253b]/20 bg-[#fcf8f3]/96 px-3.5 py-1.5 shadow-[0_8px_22px_rgba(74,37,59,0.12)]">
+                    <span className="text-[11px] text-[#c89d66]">&#10022;</span>
+                    <span
+                      className="text-[22px] leading-none text-[#2d1424] sm:text-[24px]"
+                      style={{
+                        fontFamily: "'Pinyon Script', Georgia, 'Times New Roman', serif",
+                      }}
+                    >
+                      Hover for bento
+                    </span>
+                    <span className="text-[10px] text-[#c89d66]">&#10022;</span>
+                  </div>
+
+                  {/* Hand-drawn looping sketchy arrow curving cleanly left onto Ophelia's upper-right edge */}
+                  <svg
+                    width="96"
+                    height="44"
+                    viewBox="0 0 96 44"
+                    fill="none"
+                    className="-mt-1 -ml-8 hidden sm:block"
+                  >
+                    <path
+                      d="M84 4 C 74 20, 56 26, 48 15 C 43 8, 55 5, 53 16 C 50 28, 30 34, 9 32"
+                      stroke="#3b1b2f"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M18 25 C 14 28.5, 11 30.5, 7.5 32 C 11.5 34, 15.5 36.2, 19.5 38.5"
+                      stroke="#3b1b2f"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M87 22 L 88.3 25.4 L 91.7 26.7 L 88.3 28 L 87 31.4 L 85.7 28 L 82.3 26.7 L 85.7 25.4 Z"
+                      fill="#c89d66"
+                    />
+                  </svg>
+                </div>
+              )}
+
               {/* Main Square Artwork Card */}
               <button
                 type="button"
