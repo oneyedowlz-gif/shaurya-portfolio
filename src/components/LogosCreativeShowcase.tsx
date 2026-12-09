@@ -513,22 +513,28 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
               }}
               className="absolute flex flex-col items-center"
             >
-              {/* Hand-Drawn Sketchbook Hover Doodle resting in clean open whitespace pointing onto Bento-enabled cards */}
+              {/* Hand-Drawn Sketchbook Clickable Doodle resting in clean open whitespace pointing onto Bento-enabled cards */}
               {isCenter && bentoKey && !bentoOpen && (
-                <div
-                  aria-hidden="true"
-                  className="animate-doodle-float pointer-events-none absolute -top-[56px] right-0 z-40 flex flex-col items-start select-none sm:-top-[20px] sm:-right-[198px]"
-                >
-                  <div
-                    className={`relative flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 ${
+                <div className="animate-doodle-float pointer-events-none absolute -top-[56px] right-0 z-40 flex flex-col items-start select-none sm:-top-[20px] sm:-right-[198px]">
+                  <button
+                    type="button"
+                    data-nav="true"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      playTick(1);
+                      openBentoNow(bentoKey);
+                    }}
+                    aria-label={`Open ${item.title} Brand Bento`}
+                    className={`pointer-events-auto relative flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none ${
                       bentoKey === 'breakfast-club'
-                        ? 'border-[#0e3b26]/22 bg-[#f7f3ea]/96 shadow-[0_8px_22px_rgba(14,59,38,0.12)]'
+                        ? 'border-[#0e3b26]/22 bg-[#f7f3ea]/96 shadow-[0_8px_22px_rgba(14,59,38,0.12)] hover:border-[#0e3b26]/55 hover:shadow-[0_12px_28px_rgba(14,59,38,0.2)]'
                         : bentoKey === 'paint-pour'
-                          ? 'border-[#5a2a3c]/22 bg-[#faf4ee]/96 shadow-[0_8px_22px_rgba(90,42,60,0.12)]'
-                          : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)]'
+                          ? 'border-[#5a2a3c]/22 bg-[#faf4ee]/96 shadow-[0_8px_22px_rgba(90,42,60,0.12)] hover:border-[#5a2a3c]/55 hover:shadow-[0_12px_28px_rgba(90,42,60,0.2)]'
+                          : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)] hover:border-[#4a253b]/55 hover:shadow-[0_12px_28px_rgba(74,37,59,0.2)]'
                     }`}
                   >
                     <span
+                      aria-hidden="true"
                       className={`text-[11px] ${
                         bentoKey === 'breakfast-club'
                           ? 'text-[#edb536]'
@@ -554,6 +560,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                       Click for bento
                     </span>
                     <span
+                      aria-hidden="true"
                       className={`text-[10px] ${
                         bentoKey === 'breakfast-club'
                           ? 'text-[#edb536]'
@@ -564,15 +571,16 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                     >
                       &#10022;
                     </span>
-                  </div>
+                  </button>
 
                   {/* Hand-drawn looping sketchy arrow curving cleanly left onto the card's upper-right edge */}
                   <svg
+                    aria-hidden="true"
                     width="96"
                     height="44"
                     viewBox="0 0 96 44"
                     fill="none"
-                    className="-mt-1 -ml-8 hidden sm:block"
+                    className="pointer-events-none -mt-1 -ml-8 hidden sm:block"
                   >
                     <path
                       d="M84 4 C 74 20, 56 26, 48 15 C 43 8, 55 5, 53 16 C 50 28, 30 34, 9 32"
