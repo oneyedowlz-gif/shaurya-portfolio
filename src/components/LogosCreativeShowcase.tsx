@@ -73,15 +73,16 @@ const DEFAULT_META: CoverBrandMeta = {
 const padIndex = (i: number) => String(i + 1).padStart(2, '0');
 
 export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeShowcaseProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const wheelLockRef = useRef<number>(0);
+  const inViewRef = useRef<boolean>(true);
+  const hoveringCenterRef = useRef<boolean>(false);
 
   // Active centered index — starts on Ophelia (0)
   const [coverIndex, setCoverIndex] = useState<number>(0);
   const [hoveredSideIdx, setHoveredSideIdx] = useState<number | null>(null);
-  const [autoGlide, setAutoGlide] = useState<boolean>(false);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
   // Live continuous drag state (fractional card offset for silky physical scrubbing!)
   const [dragDeltaPx, setDragDeltaPx] = useState<number>(0);
@@ -105,15 +106,49 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const enteredBoardRef = useRef(false);
 
-  const soundRef = useRef(soundEnabled);
+  // Unlock Web Audio cleanly on first user gesture so permanent Click SFX works immediately
   useEffect(() => {
-    soundRef.current = soundEnabled;
-  }, [soundEnabled]);
+    const unlockAudio = () => {
+      if (typeof window === 'undefined') return;
+      if (!audioCtxRef.current) {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) {
+          audioCtxRef.current = new AudioCtx();
+        }
+      }
+      if (audioCtxRef.current?.state === 'suspended') {
+        void audioCtxRef.current.resume().catch(() => {});
+      }
+    };
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+  }, []);
 
-  // Whisper-soft Cover-Flow tactile click-wheel tick via Web Audio API
-  const playTick = useCallback((dir: 1 | -1 = 1) => {
-    if (typeof window === 'undefined' || !soundRef.current) return;
+  // Track viewport visibility so 4s auto-scroll & SFX pause gracefully when scrolled away
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        inViewRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { rootMargin: '80px' },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  // Permanent whisper-soft Cover-Flow tactile click-wheel tick via Web Audio API
+  const playTick = useCallback((dir: 1 | -1 = 1, onlyIfUnlocked = false) => {
+    if (typeof window === 'undefined') return;
     if (!audioCtxRef.current) {
+      if (onlyIfUnlocked) return;
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -122,8 +157,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
     }
     const ctx = audioCtxRef.current;
     if (ctx.state === 'suspended') {
-      void ctx.resume();
+      if (onlyIfUnlocked) return;
+      void ctx.resume().catch(() => {});
     }
+    if (ctx.state !== 'running') return;
+
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -209,14 +247,16 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
     [cancelPendingBentoOpen, logos.length, playTick],
   );
 
-  // Optional gentle Auto-Glide mode
+  // Permanent smooth Auto-Scroll every 4 seconds (resets cleanly on manual switch; pauses during drag, Bento modal, or offscreen)
   useEffect(() => {
-    if (!autoGlide || bentoOpen || isDragging) return;
+    if (bentoOpen || isDragging) return;
     const timer = window.setInterval(() => {
+      if (!inViewRef.current || hoveringCenterRef.current) return;
       setCoverIndex((prev) => (prev + 1) % logos.length);
-    }, 2600);
+      playTick(1, true);
+    }, 4000);
     return () => window.clearInterval(timer);
-  }, [autoGlide, bentoOpen, isDragging, logos.length]);
+  }, [bentoOpen, isDragging, coverIndex, logos.length, playTick]);
 
   const inspectLogo = useCallback(
     (item: GraphicItem) => {
@@ -325,7 +365,10 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
   const fractionalDrag = dragDeltaPx / 180; // smooth continuous offset while dragging!
 
   return (
-    <div className="relative overflow-clip rounded-[28px] bg-[#fefefe] py-6 sm:py-8">
+    <div
+      ref={containerRef}
+      className="relative overflow-clip rounded-[28px] bg-[#fefefe] py-6 sm:py-8"
+    >
       {/* Whisper-Soft Ambient Brand-Tinted Radial Halo behind the Centered Hero Card */}
       <div
         aria-hidden="true"
@@ -335,7 +378,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
         }}
       />
 
-      {/* Minimal Top Utility Bar: Archival Counter + Subtle Interactive Controls */}
+      {/* Minimal Top Utility Bar: Archival Counter + Clean Interaction Hint */}
       <div className="relative z-10 mb-2 flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2.5">
           <span className="font-mono text-[11.5px] tracking-[0.18em] text-black/45 uppercase">
@@ -345,33 +388,6 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
           <span className="hidden text-[12px] text-black/42 sm:inline">
             Drag, swipe, or click any mark · Hover Ophelia for Brand Bento
           </span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setAutoGlide((prev) => !prev)}
-            aria-pressed={autoGlide}
-            className={`cursor-pointer rounded-full border px-3 py-1 text-[11.5px] font-medium transition-all duration-200 ${
-              autoGlide
-                ? 'border-[#0a0a0a] bg-[#0a0a0a] text-white'
-                : 'border-black/12 bg-white text-black/60 hover:border-black/30 hover:text-[#0a0a0a]'
-            }`}
-          >
-            {autoGlide ? 'Auto-Glide: ON' : 'Auto-Glide'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSoundEnabled((prev) => !prev)}
-            aria-pressed={soundEnabled}
-            className={`cursor-pointer rounded-full border px-3 py-1 text-[11.5px] font-medium transition-all duration-200 ${
-              soundEnabled
-                ? 'border-black/12 bg-white text-black/70 hover:border-black/30'
-                : 'border-black/10 bg-black/[0.03] text-black/40'
-            }`}
-          >
-            {soundEnabled ? 'Click SFX' : 'Muted'}
-          </button>
         </div>
       </div>
 
@@ -478,6 +494,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
               key={item.id}
               onMouseEnter={() => {
                 if (isCenter) {
+                  hoveringCenterRef.current = true;
                   if (isOphelia) scheduleBentoOpen(460);
                 } else {
                   setHoveredSideIdx(idx);
@@ -486,6 +503,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
               onMouseLeave={() => {
                 if (isOphelia) cancelPendingBentoOpen();
                 if (isCenter) {
+                  hoveringCenterRef.current = false;
                   setCenterTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
                 } else {
                   setHoveredSideIdx((curr) => (curr === idx ? null : curr));
