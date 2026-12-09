@@ -177,6 +177,7 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
     (nextIdx: number, dir: 1 | -1 = 1) => {
       if (items.length === 0) return;
       const safe = ((nextIdx % items.length) + items.length) % items.length;
+      setHoveredBgIdx(null);
       setActiveIndex((prev) => {
         if (prev !== safe) playStepSound(dir);
         return safe;
@@ -380,8 +381,11 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
           }}
         />
 
-        {/* Staggered 3D Floating Poster Planes */}
-        <div className="absolute inset-0 flex items-center justify-center" style={{ transformStyle: 'preserve-3d' }}>
+        {/* Staggered 3D Floating Poster Planes (perspective on stage + zIndex stacking ensures 100% reliable 2D/3D hit-testing on every depth card!) */}
+        <div
+          className="absolute inset-0 flex items-center justify-center"
+          style={{ perspective: '1380px', perspectiveOrigin: `${50 + cameraParallax.x * 4.5}% ${48 + cameraParallax.y * 3.5}%` }}
+        >
           {items.map((item, idx) => {
             const total = items.length;
             // Circular shortest signed offset biased slightly toward upcoming (+1..+4) and past (-1..-2)
@@ -469,11 +473,11 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
                       ? `Inspect ${item.title} full size`
                       : `Bring ${item.title} to foreground`
                   }
-                  className={`group relative aspect-[4/5] w-[295px] cursor-pointer overflow-hidden rounded-[14px] bg-[#f4f4f2] text-left transition-shadow duration-400 focus:outline-none lg:w-[310px] ${
+                  className={`group relative aspect-[4/5] w-[295px] cursor-pointer overflow-hidden rounded-[14px] bg-[#f4f4f2] text-left transition-all duration-300 active:scale-[0.97] focus:outline-none lg:w-[310px] ${
                     isHero
                       ? 'ring-1 ring-black/8 shadow-[0_32px_70px_rgba(15,23,42,0.18)]'
                       : isBgHovered
-                        ? 'ring-2 ring-[#273ff5]/45 shadow-[0_26px_54px_rgba(39,63,245,0.16)]'
+                        ? 'ring-2 ring-[#273ff5]/65 shadow-[0_28px_58px_rgba(39,63,245,0.22)]'
                         : 'ring-1 ring-black/6 shadow-[0_20px_46px_rgba(15,23,42,0.12)]'
                   }`}
                 >
@@ -521,10 +525,12 @@ export function SocialSpatialCorridor({ items, onPreviewImage }: SocialSpatialCo
                     isBgHovered && (
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between rounded-lg bg-black/72 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm"
+                        className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between rounded-full border border-white/25 bg-[#0a0a0a]/82 px-3 py-1.5 text-[11px] font-medium text-white shadow-md backdrop-blur-sm"
                       >
-                        <span className="truncate">{item.title}</span>
-                        <span>&#8594;</span>
+                        <span className="truncate">
+                          {padIndex(idx)} · {item.title}
+                        </span>
+                        <span className="ml-1.5 text-[#8ea0ff]">&#8599;</span>
                       </span>
                     )
                   )}
