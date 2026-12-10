@@ -999,7 +999,7 @@ export function CreativeMacroDeck3D({ focused, onToggleFocus }: CreativeMacroDec
       className={`absolute inset-0 flex select-none items-center justify-center overflow-hidden transition-[opacity,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         focused
           ? 'z-20 pointer-events-auto bg-[#f4f5f7]/84'
-          : 'z-0 pointer-events-none opacity-[0.28]'
+          : 'z-0 pointer-events-none opacity-[0.18]'
       }`}
     >
       {/* Ambient accent studio glow behind deck (pure soft radial-gradient, zero expensive GPU blur filter) */}

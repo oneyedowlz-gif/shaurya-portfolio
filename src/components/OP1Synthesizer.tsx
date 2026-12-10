@@ -486,9 +486,10 @@ export function OP1Synthesizer({ focused, onToggleFocus }: OP1SynthesizerProps) 
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-700"
         style={{
-          opacity: focused ? 0.92 : 0,
-          background:
-            'radial-gradient(ellipse 75% 65% at 50% 48%, rgba(241,245,249,0.72) 0%, rgba(255,255,255,0.88) 70%)',
+          opacity: focused ? 0.92 : 0.7,
+          background: focused
+            ? 'radial-gradient(ellipse 75% 65% at 50% 48%, rgba(241,245,249,0.72) 0%, rgba(255,255,255,0.88) 70%)'
+            : 'radial-gradient(circle at 65% 42%, rgba(226,232,240,0.42) 0%, rgba(255,255,255,0.92) 78%)',
         }}
       />
 
@@ -502,7 +503,7 @@ export function OP1Synthesizer({ focused, onToggleFocus }: OP1SynthesizerProps) 
           className="relative select-none will-change-transform"
           style={{
             transformStyle: 'preserve-3d',
-            opacity: focused ? 1 : 0.28,
+            opacity: focused ? 1 : 0.18,
             transition: 'opacity 550ms ease',
             width: 'min(94vw, 980px)',
           }}

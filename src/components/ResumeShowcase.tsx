@@ -32,7 +32,7 @@ export function ResumeShowcase() {
   return (
     <section
       id="about"
-      className="resume-showcase rs-black-veil relative min-h-[760px] scroll-mt-0 overflow-hidden border-t border-black/10 pt-20 pb-16 sm:pt-24 sm:pb-20"
+      className="resume-showcase relative min-h-[760px] scroll-mt-0 overflow-hidden border-t border-black/10 pt-20 pb-16 sm:pt-24 sm:pb-20"
     >
       {/* Active 3D Hardware Model (15-Key AI & Creative Macro Deck <-> OP-1 Field Synth) */}
       {hardware === 'deck' ? (
@@ -45,28 +45,6 @@ export function ResumeShowcase() {
           focused={synthFocused}
           onToggleFocus={() => setSynthFocused((prev) => !prev)}
         />
-      )}
-
-      {/* Soft Black Opacity Veil behind resume content, seamlessly blended into pure white on all 4 edges */}
-      {!synthFocused && (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[5] transition-opacity duration-500"
-            style={{
-              background:
-                'radial-gradient(ellipse 68% 54% at 50% 54%, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.14) 44%, rgba(0, 0, 0, 0.05) 70%, rgba(0, 0, 0, 0) 94%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[6]"
-            style={{
-              background:
-                'linear-gradient(to bottom, #ffffff 0%, rgba(255, 255, 255, 0) 15%, rgba(255, 255, 255, 0) 85%, #ffffff 100%), linear-gradient(to right, #ffffff 0%, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0) 90%, #ffffff 100%)',
-            }}
-          />
-        </>
       )}
 
       {/* Left / Right Side Carousel Arrows when Hardware is Focused in Foreground */}
