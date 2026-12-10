@@ -11,7 +11,6 @@ import {
 interface CreativeMacroDeck3DProps {
   focused: boolean;
   onToggleFocus: () => void;
-  shadeMode?: 1 | 2 | 3 | 4;
 }
 
 interface DeckModel {
@@ -558,11 +557,7 @@ const DECK_MODELS: DeckModel[] = [
   },
 ];
 
-export function CreativeMacroDeck3D({
-  focused,
-  onToggleFocus,
-  shadeMode = 1,
-}: CreativeMacroDeck3DProps) {
+export function CreativeMacroDeck3D({ focused, onToggleFocus }: CreativeMacroDeck3DProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const sheenRef = useRef<HTMLDivElement | null>(null);
@@ -992,20 +987,6 @@ export function CreativeMacroDeck3D({
   const initialPct = Math.round(progressRef.current);
   const initialSliderPct = Math.max(8, Math.min(95, progressRef.current));
 
-  const unfocusedOpacityClass =
-    shadeMode === 1
-      ? 'opacity-[0.26]'
-      : shadeMode === 2
-        ? 'opacity-[0.25]'
-        : shadeMode === 3
-          ? 'opacity-[0.28]'
-          : 'opacity-[0.22]';
-
-  const focusedBackdropClass =
-    shadeMode === 4
-      ? 'bg-black/78 backdrop-blur-md'
-      : 'bg-[#f4f5f7]/84';
-
   return (
     <div
       ref={rootRef}
@@ -1017,22 +998,17 @@ export function CreativeMacroDeck3D({
       }}
       className={`absolute inset-0 flex select-none items-center justify-center overflow-hidden transition-[opacity,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         focused
-          ? `z-20 pointer-events-auto ${focusedBackdropClass}`
-          : `z-0 pointer-events-none ${unfocusedOpacityClass}`
+          ? 'z-20 pointer-events-auto bg-[#f4f5f7]/84'
+          : 'z-0 pointer-events-none opacity-[0.28]'
       }`}
     >
-      {/* Ambient studio glow / soft black radial shade behind deck (pure radial-gradient, zero GPU blur) */}
+      {/* Ambient accent studio glow behind deck (pure soft radial-gradient, zero expensive GPU blur filter) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[680px] w-[980px] rounded-full transition-all duration-500"
+        className="pointer-events-none absolute h-[640px] w-[920px] rounded-full transition-opacity duration-500"
         style={{
-          background:
-            !focused && shadeMode === 1
-              ? 'radial-gradient(ellipse at center, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0.22) 38%, rgba(0,0,0,0.06) 62%, transparent 76%)'
-              : focused && shadeMode === 4
-                ? `radial-gradient(ellipse at center, ${selectedModel.ledGlow.replace('0.92', '0.26').replace('0.95', '0.28').replace('0.88', '0.22')} 0%, rgba(0,0,0,0.35) 52%, transparent 74%)`
-                : `radial-gradient(ellipse at center, ${selectedModel.ledGlow.replace('0.92', '0.16').replace('0.95', '0.18').replace('0.88', '0.14')} 0%, rgba(148,163,184,0.08) 42%, transparent 70%)`,
-          opacity: focused ? 1 : shadeMode === 1 ? 1 : 0.22,
+          background: `radial-gradient(ellipse at center, ${selectedModel.ledGlow.replace('0.92', '0.16').replace('0.95', '0.18').replace('0.88', '0.14')} 0%, rgba(148,163,184,0.08) 42%, transparent 70%)`,
+          opacity: focused ? 1 : 0.22,
         }}
       />
 
@@ -1063,9 +1039,7 @@ export function CreativeMacroDeck3D({
             style={{
               transform: 'translateZ(-30px) translateY(38px)',
               background:
-                shadeMode === 1 || shadeMode === 4
-                  ? 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.36) 44%, rgba(0,0,0,0.10) 66%, transparent 78%)'
-                  : 'radial-gradient(ellipse at 50% 50%, rgba(15,23,42,0.34) 0%, rgba(15,23,42,0.16) 44%, rgba(15,23,42,0.04) 64%, transparent 76%)',
+                'radial-gradient(ellipse at 50% 50%, rgba(15,23,42,0.34) 0%, rgba(15,23,42,0.16) 44%, rgba(15,23,42,0.04) 64%, transparent 76%)',
             }}
           />
 

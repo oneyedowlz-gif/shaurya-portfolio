@@ -517,56 +517,18 @@
 
 .resume-showcase article {
   padding: 1.3rem 1.4rem;
-  border: 1px solid rgba(222, 222, 225, 0.94);
-  background: rgba(250, 250, 252, 0.93);
+  border: 1px solid rgba(17, 17, 18, 0.11);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   border-radius: 1rem;
-  transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease, color 260ms ease;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
 }
 
-/* 02 · Dark Glass Cards — sleek translucent obsidian frosted cards over the 3D hardware */
-.resume-showcase.rs-shade-2 article {
-  background: rgba(14, 14, 18, 0.84);
-  border-color: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  color: #f8f8fa;
-}
-
-.resume-showcase.rs-shade-2 article .rs-date {
-  color: rgba(255, 255, 255, 0.56);
-}
-
-.resume-showcase.rs-shade-2 article h3 {
-  color: #ffffff;
-}
-
-.resume-showcase.rs-shade-2 article .rs-org {
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.resume-showcase.rs-shade-2 article .rs-org span {
-  color: rgba(255, 255, 255, 0.42);
-}
-
-.resume-showcase.rs-shade-2 article .rs-role {
-  color: rgba(244, 244, 248, 0.82);
-  border-top-color: rgba(255, 255, 255, 0.14);
-}
-
-/* 03 · Black Opacity Veil — elevated crisp white cards popping cleanly above the smoky black backdrop */
-.resume-showcase.rs-shade-3 article {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(17, 17, 18, 0.11);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.09);
-}
-
-.resume-showcase.rs-shade-3 .rs-header,
-.resume-showcase.rs-shade-3 .rs-hero,
-.resume-showcase.rs-shade-3 .rs-skillset {
-  border-color: rgba(17, 17, 18, 0.16);
+.resume-showcase.rs-black-veil .rs-header,
+.resume-showcase.rs-black-veil .rs-hero,
+.resume-showcase.rs-black-veil .rs-skillset {
+  border-color: rgba(17, 17, 18, 0.14);
 }
 
 .resume-showcase .rs-date {
