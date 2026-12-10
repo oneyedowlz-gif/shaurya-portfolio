@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { pluckGuitarString, primeGuitarAudio } from '../utils/guitarAudio';
 import { ArtSelectBox } from './ArtSelectBox';
 import { CreativeMacroDeck3D } from './CreativeMacroDeck3D';
 import { EducationHeading } from './EducationHeading';
 import { EmploymentHistoryHeading } from './EmploymentHistoryHeading';
 import { OP1Synthesizer } from './OP1Synthesizer';
-import { MissionImpossibleGuitarSection } from './MissionImpossibleGuitarSection';
+import { SOFTWARE_TOOLS } from './SoftwareIcons';
 import './ResumeShowcase.css';
 
 type HardwareMode = 'deck' | 'op1';
@@ -12,6 +13,17 @@ type HardwareMode = 'deck' | 'op1';
 export function ResumeShowcase() {
   const [synthFocused, setSynthFocused] = useState(false);
   const [hardware, setHardware] = useState<HardwareMode>('deck');
+  const [pluckedId, setPluckedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    primeGuitarAudio();
+  }, []);
+
+  const handlePluckTool = (id: string, idx: number) => {
+    pluckGuitarString(idx);
+    setPluckedId(null);
+    window.requestAnimationFrame(() => setPluckedId(id));
+  };
 
   const toggleHardware = () => {
     setHardware((prev) => (prev === 'deck' ? 'op1' : 'deck'));
@@ -265,7 +277,26 @@ export function ResumeShowcase() {
               <li>Logo design</li>
             </ul>
           </section>
-          <MissionImpossibleGuitarSection />
+          <section className="rs-tools">
+            <h2>Software expertise</h2>
+            <ul className="rs-tools-icons">
+              {SOFTWARE_TOOLS.map((tool, idx) => (
+                <li
+                  key={tool.id}
+                  onMouseEnter={() => handlePluckTool(tool.id, idx)}
+                  onPointerDown={() => handlePluckTool(tool.id, idx)}
+                  className={`rs-tool-chip${pluckedId === tool.id ? ' is-plucked' : ''}`}
+                  title={`${tool.name} — hover to strum`}
+                  style={{ ['--tool-glow' as string]: tool.glow }}
+                >
+                  <span className="rs-tool-icon" aria-hidden="true">
+                    {tool.renderIcon()}
+                  </span>
+                  <span className="rs-tool-label">{tool.shortName}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
     </section>
