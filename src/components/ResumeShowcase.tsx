@@ -187,8 +187,114 @@ export function ResumeShowcase() {
 
         <section className="rs-history">
           <div className="rs-head">
-            <h2>Employment history</h2>
-            <span className="rs-range">2023 – Present</span>
+            <h2 className="rs-history-heading">
+              <span>Employment</span>
+              <span className="rs-ancient-tablet" tabIndex={0}>
+                {/* Floating museum archive tag revealed on hover/focus */}
+                <span className="rs-ancient-placard" aria-hidden="true">
+                  Chronicle · MMXXIII – Present
+                </span>
+
+                {/* Subtle carved limestone hairline crack */}
+                <svg
+                  className="rs-ancient-crack"
+                  viewBox="0 0 28 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 0L9 7L5 12L10 18L8 24"
+                    stroke="rgba(96, 68, 32, 0.24)"
+                    strokeWidth="0.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+
+                {/* Subtle sweeping golden torchlight shimmer on hover */}
+                <span className="rs-ancient-sheen" aria-hidden="true" />
+
+                {/* Classical Roman pillar flourish */}
+                <svg
+                  className="rs-ancient-pillar"
+                  width="13"
+                  height="16"
+                  viewBox="0 0 14 18"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 2.5C2 1.7 2.7 1 3.5 1H10.5C11.3 1 12 1.7 12 2.5C12 3.3 11.3 4 10.5 4H3.5C2.7 4 2 3.3 2 2.5Z"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    d="M4.5 4V14.5M7 4V14.5M9.5 4V14.5"
+                    stroke="currentColor"
+                    strokeWidth="1.1"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M2 15H12M1.2 17H12.8"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                  />
+                </svg>
+
+                <span className="rs-ancient-word">History</span>
+
+                {/* Miniature animated antique bronze hourglass (flips 180deg on hover) */}
+                <svg
+                  className="rs-ancient-hourglass"
+                  width="14"
+                  height="16"
+                  viewBox="0 0 16 18"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 1.5H13M3 16.5H13"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M4.5 1.8V4.4C4.5 6.4 6.5 7.9 8 9C9.5 7.9 11.5 6.4 11.5 4.4V1.8"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M4.5 16.2V13.6C4.5 11.6 6.5 10.1 8 9C9.5 10.1 11.5 11.6 11.5 13.6V16.2"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                  />
+                  {/* Top sand & bottom sand */}
+                  <path d="M6.1 4.8H9.9L8 7.4L6.1 4.8Z" fill="#c69039" />
+                  <path d="M5.8 15.2H10.2L8 12.2L5.8 15.2Z" fill="#c69039" />
+                  {/* Trickling golden sand grains */}
+                  <line
+                    x1="8"
+                    y1="8.6"
+                    x2="8"
+                    y2="13.2"
+                    stroke="#c69039"
+                    strokeWidth="1.15"
+                    strokeDasharray="1.4 1.6"
+                    className="rs-sand-stream"
+                  />
+                </svg>
+              </span>
+            </h2>
+            <span className="rs-range rs-range-ancient">
+              <span className="rs-roman-num">MMXXIII – MMXXVI</span>
+              <span className="rs-range-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>2023 – Present</span>
+            </span>
           </div>
           <div className="rs-grid">
             <article>
