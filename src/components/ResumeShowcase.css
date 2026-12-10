@@ -435,14 +435,14 @@
 
 .resume-showcase .rs-excavate-brush {
   position: absolute;
-  top: -6px;
-  left: -6px;
-  width: 56px;
-  height: 56px;
+  top: -8px;
+  left: -18px;
+  width: 62px;
+  height: 62px;
   pointer-events: none;
   z-index: 5;
-  transform-origin: 7px 7px;
-  filter: drop-shadow(0 6px 10px rgba(72, 48, 22, 0.22));
+  transform-origin: 18px 8px;
+  filter: drop-shadow(0 4px 8px rgba(17, 17, 18, 0.14));
   will-change: transform, opacity;
   transition: opacity 240ms ease;
 }

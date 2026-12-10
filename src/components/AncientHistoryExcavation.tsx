@@ -337,63 +337,68 @@ export function AncientHistoryExcavation() {
       {/* Live 60fps Canvas 2D golden sand dust & airborne motes */}
       <canvas ref={canvasRef} aria-hidden="true" className="rs-excavate-canvas" />
 
-      {/* Photorealistic Miniature Wooden Archaeologist's Dust Brush */}
+      {/* Brush 03: Crisp Swiss Vector Outline Brush (Black Ink + #273ff5 Cobalt Accent Band) */}
       <span ref={brushRef} aria-hidden="true" className="rs-excavate-brush">
-        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-          <defs>
-            <linearGradient id="rs-wood" x1="22" y1="22" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#c59967" />
-              <stop offset="45%" stopColor="#9d6d3f" />
-              <stop offset="100%" stopColor="#6c4521" />
-            </linearGradient>
-            <linearGradient id="rs-ferrule" x1="15" y1="15" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#eceef0" />
-              <stop offset="45%" stopColor="#a9afb7" />
-              <stop offset="100%" stopColor="#6b7280" />
-            </linearGradient>
-            <linearGradient id="rs-bristle" x1="2" y1="2" x2="19" y2="19" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#f3e5c7" />
-              <stop offset="55%" stopColor="#d8b989" />
-              <stop offset="100%" stopColor="#9e7a4c" />
-            </linearGradient>
-          </defs>
+        <svg
+          width="62"
+          height="62"
+          viewBox="0 0 64 64"
+          fill="none"
+          shapeRendering="geometricPrecision"
+        >
+          <g transform="rotate(-36 18 8)">
+            {/* Flared Bristle Head */}
+            <path
+              d="M9.5 9.5Q18 4.2 26.5 9.5L23.6 20.5H12.4L9.5 9.5Z"
+              fill="#ffffff"
+              stroke="#111112"
+              strokeWidth="1.75"
+              strokeLinejoin="round"
+            />
+            {/* Fine Architectural Bristle Lines */}
+            <path
+              d="M12.2 9.4L14.2 20.2M15.1 8.1L16.1 20.2M18 7.5V20.2M20.9 8.1L19.9 20.2M23.8 9.4L21.8 20.2"
+              stroke="#111112"
+              strokeWidth="0.85"
+              strokeLinecap="round"
+            />
 
-          {/* Natural soft fan of bristles (tip anchored cleanly near (5, 5)) */}
-          <path
-            d="M3 10C5.5 5 8.5 3.2 12 2.6L21.5 14.2L14.2 21.5L3 10Z"
-            fill="url(#rs-bristle)"
-          />
-          {/* Fine individual bristle strokes */}
-          <path
-            d="M6 9.5L16 18M8.5 7L18 16.2M11 4.8L19.5 14.8"
-            stroke="rgba(122, 86, 40, 0.38)"
-            strokeWidth="0.7"
-            strokeLinecap="round"
-          />
+            {/* Crisp White Ferrule Sleeve */}
+            <path
+              d="M12.4 20.5H23.6L23 28.5H13L12.4 20.5Z"
+              fill="#ffffff"
+              stroke="#111112"
+              strokeWidth="1.75"
+              strokeLinejoin="round"
+            />
+            {/* Top Ferrule Rim Detail */}
+            <path d="M12.6 22.8H23.4" stroke="#111112" strokeWidth="0.95" />
 
-          {/* Crimped Metallic Pewter Ferrule */}
-          <path
-            d="M14.2 21.5L21.5 14.2L29 22.8L22.8 29L14.2 21.5Z"
-            fill="url(#rs-ferrule)"
-          />
-          <path
-            d="M18.2 25L25 18.2"
-            stroke="rgba(255,255,255,0.65)"
-            strokeWidth="0.9"
-          />
+            {/* Signature Electric Cobalt-Blue Accent Band (#273ff5) */}
+            <path
+              d="M13 28.5H23L22.5 32.3H13.5L13 28.5Z"
+              fill="#273ff5"
+              stroke="#111112"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
 
-          {/* Tapered Turned Wooden Handle */}
-          <path
-            d="M22.8 29L29 22.8L57.5 53.5C58.8 54.9 58.6 57.1 57.1 58.3C55.7 59.4 53.6 59.1 52.4 57.7L22.8 29Z"
-            fill="url(#rs-wood)"
-          />
-          {/* Subtle wood specular highlight along handle spine */}
-          <path
-            d="M27.4 26.8L55.2 55.2"
-            stroke="rgba(255, 236, 205, 0.42)"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
+            {/* Sculpted Swiss Outline Handle */}
+            <path
+              d="M13.5 32.3C13.3 35.6 15.1 37.9 15.1 41.2C15.1 45.4 15.9 52.8 16.5 58.2C16.7 60 19.3 60 19.5 58.2C20.1 52.8 20.9 45.4 20.9 41.2C20.9 37.9 22.7 35.6 22.5 32.3H13.5Z"
+              fill="#ffffff"
+              stroke="#111112"
+              strokeWidth="1.75"
+              strokeLinejoin="round"
+            />
+            {/* Delicate Inner Handle Contour Spine */}
+            <path
+              d="M15.9 35.2C16.5 37.8 16.9 40.3 17 43.2C17.1 47.4 17.5 52.4 17.9 56.2"
+              stroke="rgba(17, 17, 18, 0.42)"
+              strokeWidth="0.85"
+              strokeLinecap="round"
+            />
+          </g>
         </svg>
       </span>
     </span>
