@@ -324,14 +324,6 @@ export function AncientHistoryExcavation() {
       className={`rs-excavate-wrap${isHovered ? ' is-sweeping' : ''}`}
       title="Hover to brush excavation dust off history"
     >
-      {/* Minimal Museum Excavation Callout: diagonal leader line + STRATA · 01 */}
-      <span className="rs-strata-callout" aria-hidden="true">
-        <svg className="rs-strata-line" width="54" height="14" viewBox="0 0 54 14" fill="none">
-          <path d="M1 13L11 3H53" stroke="rgba(17, 17, 18, 0.22)" strokeWidth="0.9" />
-        </svg>
-        <span className="rs-strata-label">STRATA · 01</span>
-      </span>
-
       {/* Base dusted (partially buried) classical serif layer */}
       <span className="rs-excavate-dusted" aria-hidden="true">
         history

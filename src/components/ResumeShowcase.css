@@ -447,32 +447,6 @@
   transition: opacity 240ms ease;
 }
 
-.resume-showcase .rs-strata-callout {
-  position: absolute;
-  top: -12px;
-  left: 72%;
-  display: inline-flex;
-  align-items: flex-start;
-  pointer-events: none;
-  z-index: 2;
-  white-space: nowrap;
-}
-
-.resume-showcase .rs-strata-line {
-  display: block;
-  margin-top: 5px;
-}
-
-.resume-showcase .rs-strata-label {
-  position: absolute;
-  top: -4px;
-  left: 12px;
-  font: 500 8px/1 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  letter-spacing: 0.16em;
-  color: rgba(17, 17, 18, 0.46);
-  text-transform: uppercase;
-}
-
 .resume-showcase .rs-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
