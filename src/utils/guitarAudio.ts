@@ -2,6 +2,21 @@
 // Tuned across a warm, harmonious 2-octave G Major / E Minor Acoustic Pentatonic scale
 // so gliding across all 12 Software Expertise chips sounds like strumming a real acoustic guitar!
 
+export const GUITAR_NOTES = [
+  'G3',
+  'A3',
+  'B3',
+  'D4',
+  'E4',
+  'G4',
+  'A4',
+  'B4',
+  'D5',
+  'E5',
+  'G5',
+  'A5',
+] as const;
+
 const GUITAR_SCALE_HZ = [
   196.0, // 01 After Effects — G3
   220.0, // 02 Premiere Pro  — A3

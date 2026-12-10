@@ -664,9 +664,29 @@
   white-space: nowrap;
 }
 
+.resume-showcase .rs-tool-note {
+  font: 500 0.68rem/1 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  letter-spacing: 0.03em;
+  color: rgba(17, 17, 18, 0.42);
+  padding-left: 0.4rem;
+  margin-left: 0.04rem;
+  border-left: 1px solid rgba(17, 17, 18, 0.12);
+  white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.resume-showcase .rs-tools li.rs-tool-chip:hover .rs-tool-note,
+.resume-showcase .rs-tools li.rs-tool-chip.is-plucked .rs-tool-note {
+  color: var(--blue);
+  border-left-color: rgba(39, 63, 245, 0.28);
+}
+
 @media (min-width: 1101px) {
   .resume-showcase .rs-skillset ul {
     max-width: 32rem;
+  }
+  .resume-showcase .rs-tools ul.rs-tools-icons {
+    max-width: 40rem;
   }
   .resume-showcase .rs-skillset section:first-child ul {
     max-width: 26rem;

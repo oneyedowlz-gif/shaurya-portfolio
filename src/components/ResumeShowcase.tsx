@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { pluckGuitarString, primeGuitarAudio } from '../utils/guitarAudio';
+import { GUITAR_NOTES, pluckGuitarString, primeGuitarAudio } from '../utils/guitarAudio';
 import { ArtSelectBox } from './ArtSelectBox';
 import { CreativeMacroDeck3D } from './CreativeMacroDeck3D';
 import { EducationHeading } from './EducationHeading';
@@ -302,21 +302,25 @@ export function ResumeShowcase() {
           <section className="rs-tools">
             <h2>Software expertise</h2>
             <ul className="rs-tools-icons">
-              {SOFTWARE_TOOLS.map((tool, idx) => (
-                <li
-                  key={tool.id}
-                  onMouseEnter={() => handlePluckTool(tool.id, idx)}
-                  onPointerDown={() => handlePluckTool(tool.id, idx)}
-                  className={`rs-tool-chip${pluckedId === tool.id ? ' is-plucked' : ''}`}
-                  title={`${tool.name} — hover to strum`}
-                  style={{ ['--tool-glow' as string]: tool.glow }}
-                >
-                  <span className="rs-tool-icon" aria-hidden="true">
-                    {tool.renderIcon()}
-                  </span>
-                  <span className="rs-tool-label">{tool.shortName}</span>
-                </li>
-              ))}
+              {SOFTWARE_TOOLS.map((tool, idx) => {
+                const note = GUITAR_NOTES[idx % GUITAR_NOTES.length];
+                return (
+                  <li
+                    key={tool.id}
+                    onMouseEnter={() => handlePluckTool(tool.id, idx)}
+                    onPointerDown={() => handlePluckTool(tool.id, idx)}
+                    className={`rs-tool-chip${pluckedId === tool.id ? ' is-plucked' : ''}`}
+                    title={`${tool.name} (${note}) — hover or click to play`}
+                    style={{ ['--tool-glow' as string]: tool.glow }}
+                  >
+                    <span className="rs-tool-icon" aria-hidden="true">
+                      {tool.renderIcon()}
+                    </span>
+                    <span className="rs-tool-label">{tool.shortName}</span>
+                    <span className="rs-tool-note">{note}</span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         </div>
