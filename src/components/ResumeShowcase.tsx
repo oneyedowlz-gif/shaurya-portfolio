@@ -201,67 +201,81 @@ export function ResumeShowcase() {
 
         <section className="rs-history">
           <EmploymentHistoryHeading />
-          <div className="rs-grid">
-            <article>
-              <div>
-                <span className="rs-date">2025 – Present</span>
-                <h3>Video Editor</h3>
-                <p className="rs-org">
-                  FREED <span>·</span> Gurugram
+          <div className="rs-grid-wrap">
+            <div className="rs-grid-lights" aria-hidden="true">
+              <span className="rs-orb rs-orb-1" />
+              <span className="rs-orb rs-orb-2" />
+              <span className="rs-orb rs-orb-3" />
+            </div>
+            <div className="rs-grid">
+              <article className="rs-card-lit-1">
+                <div>
+                  <span className="rs-date">2025 – Present</span>
+                  <h3>Video Editor</h3>
+                  <p className="rs-org">
+                    FREED <span>·</span> Gurugram
+                  </p>
+                </div>
+                <p className="rs-role">
+                  I create campaign videos and social graphics that explain debt settlement and how
+                  to reduce monthly EMIs.
                 </p>
-              </div>
-              <p className="rs-role">
-                I create campaign videos and social graphics that explain debt settlement and how
-                to reduce monthly EMIs.
-              </p>
-            </article>
-            <article>
-              <div>
-                <span className="rs-date">2024 – 2025</span>
-                <h3>Video Editor &amp; Graphic Designer</h3>
-                <p className="rs-org">
-                  PerformDigi Monetise <span>·</span> Delhi
+              </article>
+              <article className="rs-card-lit-2">
+                <div>
+                  <span className="rs-date">2024 – 2025</span>
+                  <h3>Video Editor &amp; Graphic Designer</h3>
+                  <p className="rs-org">
+                    PerformDigi Monetise <span>·</span> Delhi
+                  </p>
+                </div>
+                <p className="rs-role">
+                  I modelled products in 3D, designed campaign graphics and worked with clients to
+                  refine the pacing of video ads.
                 </p>
-              </div>
-              <p className="rs-role">
-                I modelled products in 3D, designed campaign graphics and worked with clients to
-                refine the pacing of video ads.
-              </p>
-            </article>
-            <article>
-              <div>
-                <span className="rs-date">2023 – 2024</span>
-                <h3>Graphic Designer</h3>
-                <p className="rs-org">
-                  Dora Design <span>·</span> Delhi
+              </article>
+              <article className="rs-card-lit-3">
+                <div>
+                  <span className="rs-date">2023 – 2024</span>
+                  <h3>Graphic Designer</h3>
+                  <p className="rs-org">
+                    Dora Design <span>·</span> Delhi
+                  </p>
+                </div>
+                <p className="rs-role">
+                  I designed logos, Instagram carousels and 3D visuals to give each client a
+                  consistent look across social platforms.
                 </p>
-              </div>
-              <p className="rs-role">
-                I designed logos, Instagram carousels and 3D visuals to give each client a
-                consistent look across social platforms.
-              </p>
-            </article>
+              </article>
+            </div>
           </div>
         </section>
 
         <section className="rs-edu">
           <EducationHeading />
-          <div className="rs-grid">
-            <article>
-              <span className="rs-date">2021 – 2024</span>
-              <h3>Bachelor of Arts</h3>
-              <p className="rs-org">Delhi University</p>
-            </article>
-            <article>
-              <span className="rs-date">2021 – 2022</span>
-              <h3>Diploma in Animation &amp; VFX</h3>
-              <p className="rs-org">AAFT University, Noida</p>
-            </article>
-            <article>
-              <span className="rs-date">2020 – 2021</span>
-              <h3>Secondary School</h3>
-              <p className="rs-org">Vidya Bharti School</p>
-            </article>
+          <div className="rs-grid-wrap">
+            <div className="rs-grid-lights" aria-hidden="true">
+              <span className="rs-orb rs-orb-4" />
+              <span className="rs-orb rs-orb-5" />
+              <span className="rs-orb rs-orb-6" />
+            </div>
+            <div className="rs-grid">
+              <article className="rs-card-lit-4">
+                <span className="rs-date">2021 – 2024</span>
+                <h3>Bachelor of Arts</h3>
+                <p className="rs-org">Delhi University</p>
+              </article>
+              <article className="rs-card-lit-5">
+                <span className="rs-date">2021 – 2022</span>
+                <h3>Diploma in Animation &amp; VFX</h3>
+                <p className="rs-org">AAFT University, Noida</p>
+              </article>
+              <article className="rs-card-lit-6">
+                <span className="rs-date">2020 – 2021</span>
+                <h3>Secondary School</h3>
+                <p className="rs-org">Vidya Bharti School</p>
+              </article>
+            </div>
           </div>
         </section>
 
