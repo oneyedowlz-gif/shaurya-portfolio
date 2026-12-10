@@ -386,188 +386,91 @@
   letter-spacing: -0.052em;
 }
 
-/* Ancient History Chiseled Stone / Parchment Tablet on "Employment history" */
+/* Concept 3: Archaeological Dust-Brush Excavation Reveal on "Employment history" */
 .resume-showcase .rs-history-heading {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.42em;
+  gap: 0.28em;
 }
 
-.resume-showcase .rs-ancient-tablet {
+.resume-showcase .rs-excavate-wrap {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.34em;
-  padding: 0.16em 0.52em 0.14em 0.46em;
-  border-radius: 0.36rem;
-  border: 1px solid rgba(145, 111, 60, 0.46);
-  background:
-    radial-gradient(circle at 18% 22%, rgba(255, 252, 242, 0.72) 0%, transparent 55%),
-    linear-gradient(148deg, #f6eedc 0%, #ecdfc4 52%, #e3d1ae 100%);
-  color: #5b4122;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 252, 244, 0.9),
-    inset 0 -1.5px 2px rgba(105, 76, 36, 0.2),
-    0 2px 8px rgba(105, 76, 36, 0.1);
-  cursor: default;
-  vertical-align: middle;
-  transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms ease,
-    border-color 280ms ease;
+  display: inline-block;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-size: 1.24em;
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  padding-right: 0.08em;
 }
 
-/* Subtle antique chiseled inner frame */
-.resume-showcase .rs-ancient-tablet::before {
-  content: "";
-  position: absolute;
-  inset: 2.5px;
-  border: 1px solid rgba(145, 111, 60, 0.2);
-  border-radius: 0.22rem;
-  pointer-events: none;
+.resume-showcase .rs-excavate-wrap.is-sweeping {
+  cursor: none;
 }
 
-.resume-showcase .rs-ancient-tablet:hover,
-.resume-showcase .rs-ancient-tablet:focus-visible {
-  transform: translateY(-1.5px);
-  border-color: rgba(154, 112, 48, 0.75);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 252, 244, 0.95),
-    inset 0 -1.5px 2px rgba(105, 76, 36, 0.25),
-    0 8px 20px rgba(122, 86, 34, 0.18);
-  outline: none;
+.resume-showcase .rs-excavate-dusted {
+  display: inline-block;
+  color: #b7a68a;
+  opacity: 0.52;
+  user-select: none;
 }
 
-.resume-showcase .rs-ancient-word {
-  position: relative;
-  z-index: 1;
-  font-family: "Cinzel", Georgia, "Times New Roman", serif;
-  font-size: 0.8em;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  line-height: 1;
-  color: #3a2713;
-  text-shadow:
-    0 1px 0 rgba(255, 250, 238, 0.88),
-    0 -0.5px 0 rgba(48, 30, 10, 0.28);
-}
-
-.resume-showcase .rs-ancient-crack {
-  position: absolute;
-  top: 0;
-  right: 26%;
-  height: 100%;
-  width: 24px;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.resume-showcase .rs-ancient-sheen {
+.resume-showcase .rs-excavate-revealed {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  overflow: hidden;
+  color: #161513;
+  pointer-events: none;
+  clip-path: inset(0 36% 0 0);
+}
+
+.resume-showcase .rs-excavate-canvas {
+  position: absolute;
+  top: -26px;
+  left: -36px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.resume-showcase .rs-excavate-brush {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+  z-index: 5;
+  transform-origin: 7px 7px;
+  filter: drop-shadow(0 6px 10px rgba(72, 48, 22, 0.22));
+  will-change: transform, opacity;
+  transition: opacity 240ms ease;
+}
+
+.resume-showcase .rs-strata-callout {
+  position: absolute;
+  top: -12px;
+  left: 72%;
+  display: inline-flex;
+  align-items: flex-start;
   pointer-events: none;
   z-index: 2;
-}
-
-.resume-showcase .rs-ancient-sheen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 20%,
-    rgba(255, 248, 224, 0.58) 50%,
-    transparent 80%
-  );
-  transform: translateX(-120%);
-  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.resume-showcase .rs-ancient-tablet:hover .rs-ancient-sheen::after,
-.resume-showcase .rs-ancient-tablet:focus-visible .rs-ancient-sheen::after {
-  transform: translateX(120%);
-}
-
-.resume-showcase .rs-ancient-pillar {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  color: #7c5b2f;
-  opacity: 0.9;
-}
-
-.resume-showcase .rs-ancient-hourglass {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  color: #745328;
-  transition: transform 620ms cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-
-.resume-showcase .rs-ancient-tablet:hover .rs-ancient-hourglass,
-.resume-showcase .rs-ancient-tablet:focus-visible .rs-ancient-hourglass {
-  transform: rotate(180deg);
-}
-
-@keyframes rs-sand-fall {
-  0% {
-    stroke-dashoffset: 0;
-  }
-  100% {
-    stroke-dashoffset: -6;
-  }
-}
-
-.resume-showcase .rs-sand-stream {
-  animation: rs-sand-fall 1.2s linear infinite;
-}
-
-.resume-showcase .rs-ancient-placard {
-  position: absolute;
-  top: -24px;
-  left: 0;
-  padding: 2px 7px;
-  border-radius: 3px;
-  background: #3a2713;
-  color: #f6e7c5;
-  font: 600 9.5px/1.25 "Cinzel", Georgia, serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(0, 4px, 0);
-  transition: opacity 200ms ease, transform 200ms ease;
-  box-shadow: 0 4px 12px rgba(58, 39, 19, 0.22);
-  z-index: 5;
 }
 
-.resume-showcase .rs-ancient-tablet:hover .rs-ancient-placard,
-.resume-showcase .rs-ancient-tablet:focus-visible .rs-ancient-placard {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+.resume-showcase .rs-strata-line {
+  display: block;
+  margin-top: 5px;
 }
 
-.resume-showcase .rs-range-ancient {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.resume-showcase .rs-roman-num {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: #8b6a3b;
-}
-
-.resume-showcase .rs-range-sep {
-  color: #c5b69d;
+.resume-showcase .rs-strata-label {
+  position: absolute;
+  top: -4px;
+  left: 12px;
+  font: 500 8px/1 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  letter-spacing: 0.16em;
+  color: rgba(17, 17, 18, 0.46);
+  text-transform: uppercase;
 }
 
 .resume-showcase .rs-grid {
