@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  MISSION_NOTES,
+  MISSION_SONG,
   playMutedThud,
-  pluckSpiderNote,
+  pluckMissionNote,
   primeGuitarAudio,
-  SPIDER_NOTES,
-  SPIDERMAN_SONG,
-  strumAmFinale,
+  strumGmFinale,
 } from '../utils/guitarAudio';
 import { SOFTWARE_TOOLS } from './SoftwareIcons';
 
-type SpiderMode = 'free' | 'auto' | 'guide';
+type MissionMode = 'free' | 'auto' | 'guide';
 
-export function SpiderManGuitarSection() {
-  const [mode, setMode] = useState<SpiderMode>('free');
+export function MissionImpossibleGuitarSection() {
+  const [mode, setMode] = useState<MissionMode>('free');
   const [stepIdx, setStepIdx] = useState<number>(0);
   const [activeNoteIdx, setActiveNoteIdx] = useState<number | null>(null);
   const [pluckedIdx, setPluckedIdx] = useState<number | null>(null);
@@ -59,30 +59,30 @@ export function SpiderManGuitarSection() {
     setWrongIdx(null);
 
     let offsetMs = 80;
-    SPIDERMAN_SONG.forEach((step, idx) => {
+    MISSION_SONG.forEach((step, idx) => {
       const id = window.setTimeout(() => {
         setStepIdx(idx);
         setActiveNoteIdx(step.noteIdx);
-        pluckSpiderNote(step.noteIdx, step.bassHz);
+        pluckMissionNote(step.noteIdx, step.bassHz, Boolean(step.percAccent));
         triggerPluck(step.noteIdx);
       }, offsetMs);
       timersRef.current.push(id);
       offsetMs += step.durationMs;
     });
 
-    // Final iconic A Minor chord resolution
+    // Dramatic final G Minor spy chord stab
     const finaleId = window.setTimeout(() => {
-      strumAmFinale();
+      strumGmFinale();
       setActiveNoteIdx(null);
       setFinished(true);
-    }, offsetMs - 80);
+    }, offsetMs - 60);
     timersRef.current.push(finaleId);
 
     const endId = window.setTimeout(() => {
       setMode('free');
       setFinished(false);
       setStepIdx(0);
-    }, offsetMs + 1400);
+    }, offsetMs + 1500);
     timersRef.current.push(endId);
   }, [clearTimers, mode, stopAll, triggerPluck]);
 
@@ -96,51 +96,44 @@ export function SpiderManGuitarSection() {
     setStepIdx(0);
     setFinished(false);
     setWrongIdx(null);
-    setActiveNoteIdx(SPIDERMAN_SONG[0].noteIdx);
+    setActiveNoteIdx(MISSION_SONG[0].noteIdx);
   }, [clearTimers, mode, stopAll]);
 
   const handleChipHover = (idx: number) => {
     if (mode !== 'free') return;
-    pluckSpiderNote(idx);
+    pluckMissionNote(idx);
     triggerPluck(idx);
   };
 
   const handleChipClick = (idx: number) => {
-    if (mode === 'free') {
-      pluckSpiderNote(idx);
-      triggerPluck(idx);
-      return;
-    }
-
-    if (mode === 'auto') {
-      // Allow jumping in manually anytime during auto-play
-      pluckSpiderNote(idx);
+    if (mode === 'free' || mode === 'auto') {
+      pluckMissionNote(idx);
       triggerPluck(idx);
       return;
     }
 
     // Play Along guided mode
     if (finished) {
-      pluckSpiderNote(idx);
+      pluckMissionNote(idx);
       triggerPluck(idx);
       return;
     }
 
-    const currentStep = SPIDERMAN_SONG[stepIdx];
+    const currentStep = MISSION_SONG[stepIdx];
     if (idx === currentStep.noteIdx) {
-      pluckSpiderNote(idx, currentStep.bassHz);
+      pluckMissionNote(idx, currentStep.bassHz, Boolean(currentStep.percAccent));
       triggerPluck(idx);
       setWrongIdx(null);
 
-      if (stepIdx + 1 >= SPIDERMAN_SONG.length) {
+      if (stepIdx + 1 >= MISSION_SONG.length) {
         setFinished(true);
         setActiveNoteIdx(null);
-        const id = window.setTimeout(() => strumAmFinale(), 320);
+        const id = window.setTimeout(() => strumGmFinale(), 280);
         timersRef.current.push(id);
       } else {
         const next = stepIdx + 1;
         setStepIdx(next);
-        setActiveNoteIdx(SPIDERMAN_SONG[next].noteIdx);
+        setActiveNoteIdx(MISSION_SONG[next].noteIdx);
       }
     } else {
       playMutedThud();
@@ -152,57 +145,57 @@ export function SpiderManGuitarSection() {
     }
   };
 
-  const currentStep = SPIDERMAN_SONG[Math.min(stepIdx, SPIDERMAN_SONG.length - 1)];
+  const currentStep = MISSION_SONG[Math.min(stepIdx, MISSION_SONG.length - 1)];
   const progressPct = finished
     ? 100
-    : Math.round(((mode === 'guide' ? stepIdx : stepIdx + 1) / SPIDERMAN_SONG.length) * 100);
+    : Math.round(((mode === 'guide' ? stepIdx : stepIdx + 1) / MISSION_SONG.length) * 100);
 
   return (
     <section className="rs-tools">
       <div className="rs-tools-head">
         <h2>Software expertise</h2>
-        <div className="rs-spider-controls" aria-label="Spider-Man acoustic theme controls">
+        <div className="rs-mission-controls" aria-label="Mission: Impossible theme controls">
           <button
             type="button"
             onClick={startAutoPlay}
             aria-pressed={mode === 'auto'}
-            className={`rs-spider-btn${mode === 'auto' ? ' is-playing' : ''}`}
-            title="Auto-play the classic Spider-Man Theme on the software guitar buttons"
+            className={`rs-mission-btn${mode === 'auto' ? ' is-playing' : ''}`}
+            title="Auto-play the classic Mission: Impossible 5/4 Theme on the software guitar buttons"
           >
-            <svg viewBox="0 0 24 24" className="rs-spider-ico" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-              <circle cx="12" cy="11" r="3" fill="currentColor" stroke="none" />
-              <circle cx="12" cy="16" r="2.2" fill="currentColor" stroke="none" />
-              <path d="M9 10 5 7M15 10l4-3M9 12H4M15 12h5M9.5 14 5.5 17M14.5 14l4 3M10 16.5 7 20M14 16.5l3 3.5" strokeLinecap="round" />
+            <svg viewBox="0 0 24 24" className="rs-mission-ico" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+              <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" strokeLinecap="round" />
             </svg>
-            <span>{mode === 'auto' ? '❚❚ Stop' : '▶ Spider-Man'}</span>
+            <span>{mode === 'auto' ? '❚❚ Stop' : '▶ Mission: Impossible'}</span>
           </button>
           <button
             type="button"
             onClick={togglePlayAlong}
             aria-pressed={mode === 'guide'}
-            className={`rs-spider-btn rs-spider-guide${mode === 'guide' ? ' is-active' : ''}`}
-            title="Play the Spider-Man Theme yourself by clicking each lit button"
+            className={`rs-mission-btn${mode === 'guide' ? ' is-active' : ''}`}
+            title="Play the Mission: Impossible Theme yourself by clicking each lit button"
           >
             <span>{mode === 'guide' ? '✕ Exit Guide' : 'Play Along'}</span>
           </button>
         </div>
       </div>
 
-      {/* Slim Spider-Man Lyric & Progress Strip (only visible when Auto-Play or Play Along is active) */}
+      {/* Slim Spy Fuse & Section Ribbon (only visible when Auto-Play or Play Along is active) */}
       {mode !== 'free' && (
-        <div className="rs-spider-ribbon">
-          <div className="rs-spider-ribbon-top">
-            <span className="rs-spider-lyric">
+        <div className="rs-mission-ribbon">
+          <div className="rs-mission-ribbon-top">
+            <span className="rs-mission-status">
               {finished ? (
-                <strong>Here comes the Spider-Man!</strong>
+                <strong>Mission Accomplished ✦</strong>
               ) : (
                 <>
-                  <span className="rs-spider-syllable">{currentStep.syllable}</span>
-                  <span className="rs-spider-line">{currentStep.line}</span>
+                  <span className="rs-mission-badge">{currentStep.tag}</span>
+                  <span className="rs-mission-section">{currentStep.section}</span>
                 </>
               )}
             </span>
-            <span className="rs-spider-meta">
+            <span className="rs-mission-meta">
               {finished ? (
                 <button
                   type="button"
@@ -210,32 +203,32 @@ export function SpiderManGuitarSection() {
                     if (mode === 'guide') {
                       setStepIdx(0);
                       setFinished(false);
-                      setActiveNoteIdx(SPIDERMAN_SONG[0].noteIdx);
+                      setActiveNoteIdx(MISSION_SONG[0].noteIdx);
                     } else {
                       startAutoPlay();
                     }
                   }}
-                  className="rs-spider-replay"
+                  className="rs-mission-replay"
                 >
                   Replay ↻
                 </button>
               ) : mode === 'guide' ? (
-                `Click ${SOFTWARE_TOOLS[currentStep.noteIdx].shortName} (${SPIDER_NOTES[currentStep.noteIdx].symbol})`
+                `Click ${SOFTWARE_TOOLS[currentStep.noteIdx].shortName} (${MISSION_NOTES[currentStep.noteIdx].symbol})`
               ) : (
-                `${stepIdx + 1}/${SPIDERMAN_SONG.length}`
+                `${stepIdx + 1}/${MISSION_SONG.length}`
               )}
             </span>
           </div>
-          <div className="rs-spider-bar">
+          <div className="rs-mission-fuse">
             <span style={{ width: `${progressPct}%` }} />
           </div>
         </div>
       )}
 
-      {/* 12 Spider-Man Acoustic Guitar Software Chips */}
+      {/* 12 Mission: Impossible Acoustic Guitar Software Chips */}
       <ul className="rs-tools-icons">
         {SOFTWARE_TOOLS.map((tool, idx) => {
-          const note = SPIDER_NOTES[idx % SPIDER_NOTES.length];
+          const note = MISSION_NOTES[idx % MISSION_NOTES.length];
           const isLit = activeNoteIdx === idx;
           const isWrong = wrongIdx === idx;
 
@@ -245,7 +238,7 @@ export function SpiderManGuitarSection() {
               onMouseEnter={() => handleChipHover(idx)}
               onPointerDown={() => handleChipClick(idx)}
               className={`rs-tool-chip${pluckedIdx === idx ? ' is-plucked' : ''}${
-                isLit ? ' is-spider-lit' : ''
+                isLit ? ' is-mission-lit' : ''
               }${isWrong ? ' is-wrong' : ''}`}
               title={`${tool.name} (${note.symbol}) — ${mode === 'guide' ? 'click when lit' : 'hover or click to pluck'}`}
               style={{ ['--tool-glow' as string]: tool.glow }}

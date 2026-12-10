@@ -4,7 +4,7 @@ import { CreativeMacroDeck3D } from './CreativeMacroDeck3D';
 import { EducationHeading } from './EducationHeading';
 import { EmploymentHistoryHeading } from './EmploymentHistoryHeading';
 import { OP1Synthesizer } from './OP1Synthesizer';
-import { SpiderManGuitarSection } from './SpiderManGuitarSection';
+import { MissionImpossibleGuitarSection } from './MissionImpossibleGuitarSection';
 import './ResumeShowcase.css';
 
 type HardwareMode = 'deck' | 'op1';
@@ -265,7 +265,7 @@ export function ResumeShowcase() {
               <li>Logo design</li>
             </ul>
           </section>
-          <SpiderManGuitarSection />
+          <MissionImpossibleGuitarSection />
         </div>
       </div>
     </section>
