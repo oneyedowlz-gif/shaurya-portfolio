@@ -389,15 +389,6 @@ export function ArtSelectBox({ children }: ArtSelectBoxProps) {
             <span ref={dimsTextRef}>119 × 98</span>
           </span>
 
-          {/* Playful Designer Hover Tooltip ("If you want to make your logo bigger, drag it gently") */}
-          <span
-            aria-hidden={!isHovered && !isDragging}
-            className={`rs-art-hover-note${isHovered || isDragging ? ' is-visible' : ''}`}
-          >
-            <span className="rs-art-hover-dot" aria-hidden="true" />
-            <span>If you want to make your logo bigger, drag it gently</span>
-          </span>
-
           {/* Crisp Floating Figma Mouse Cursor pinned directly to the top-right handle */}
           <span
             aria-hidden="true"
@@ -428,6 +419,13 @@ export function ArtSelectBox({ children }: ArtSelectBoxProps) {
         <span ref={wordRef} className="rs-art-word">
           {children}
         </span>
+      </span>
+
+      {/* Always-visible gently hovering editorial note right beside the Art transform box */}
+      <span
+        className={`rs-art-float-note${isHovered || isDragging ? ' is-active' : ''}`}
+      >
+        If you want to make your logo bigger, drag it gently
       </span>
     </span>
   );
