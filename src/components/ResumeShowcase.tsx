@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArtSelectBox } from './ArtSelectBox';
 import { CreativeMacroDeck3D } from './CreativeMacroDeck3D';
+import { EducationHeading } from './EducationHeading';
 import { EmploymentHistoryHeading } from './EmploymentHistoryHeading';
 import { OP1Synthesizer } from './OP1Synthesizer';
 import { SOFTWARE_TOOLS } from './SoftwareIcons';
@@ -232,10 +233,7 @@ export function ResumeShowcase() {
         </section>
 
         <section className="rs-edu">
-          <div className="rs-head">
-            <h2>Education</h2>
-            <span className="rs-range">2020 – 2024</span>
-          </div>
+          <EducationHeading />
           <div className="rs-grid">
             <article>
               <span className="rs-date">2021 – 2024</span>
