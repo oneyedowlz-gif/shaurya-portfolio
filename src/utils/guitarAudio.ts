@@ -1,87 +1,81 @@
-// Authentic Karplus-Strong Physical Plucked Acoustic Guitar Chord Synthesizer (Web Audio API)
-// Maps all 12 Software Expertise chips to iconic real open acoustic guitar chords
-// with staggered pick downstroke strumming, warm wooden body resonance, and natural fret-switch damping.
+// Authentic Karplus-Strong Physical Plucked Acoustic Guitar Synthesizer (Web Audio API)
+// Tuned to the exact 12-note A-Minor Spider-Man Theme fingerstyle guitar scale (A3..C5)
+// so all 12 Software Expertise chips perform the classic 1967 Spider-Man Theme!
 
-export interface GuitarChordSpec {
+export interface SpiderNoteSpec {
   symbol: string;
-  fullName: string;
-  /** Standard guitar string pitches from lowest bass string to highest treble string (Hz) */
-  freqs: readonly number[];
+  freq: number;
 }
 
-export const GUITAR_CHORDS: readonly GuitarChordSpec[] = [
-  {
-    // 01 After Effects — Open G Major (3-2-0-0-0-3): G2, B2, D3, G3, B3, G4
-    symbol: 'G',
-    fullName: 'G Major',
-    freqs: [98.0, 123.47, 146.83, 196.0, 246.94, 392.0],
-  },
-  {
-    // 02 Premiere Pro — Open E Minor (0-2-2-0-0-0): E2, B2, E3, G3, B3, E4
-    symbol: 'Em',
-    fullName: 'E Minor',
-    freqs: [82.41, 123.47, 164.81, 196.0, 246.94, 329.63],
-  },
-  {
-    // 03 Photoshop — Open C Major (x-3-2-0-1-0): C3, E3, G3, C4, E4
-    symbol: 'C',
-    fullName: 'C Major',
-    freqs: [130.81, 164.81, 196.0, 261.63, 329.63],
-  },
-  {
-    // 04 Illustrator — Open D Major (x-x-0-2-3-2): D3, A3, D4, F#4
-    symbol: 'D',
-    fullName: 'D Major',
-    freqs: [146.83, 220.0, 293.66, 369.99],
-  },
-  {
-    // 05 Blender — Open A Minor (x-0-2-2-1-0): A2, E3, A3, C4, E4
-    symbol: 'Am',
-    fullName: 'A Minor',
-    freqs: [110.0, 164.81, 220.0, 261.63, 329.63],
-  },
-  {
-    // 06 Figma — Acoustic F Major (1-3-3-2-1-1): F2, C3, F3, A3, C4, F4
-    symbol: 'F',
-    fullName: 'F Major',
-    freqs: [87.31, 130.81, 174.61, 220.0, 261.63, 349.23],
-  },
-  {
-    // 07 Higgsfield — B Minor (x-2-4-4-3-2): B2, F#3, B3, D4, F#4
-    symbol: 'Bm',
-    fullName: 'B Minor',
-    freqs: [123.47, 185.0, 246.94, 293.66, 369.99],
-  },
-  {
-    // 08 Flow — Open E Major (0-2-2-1-0-0): E2, B2, E3, G#3, B3, E4
-    symbol: 'E',
-    fullName: 'E Major',
-    freqs: [82.41, 123.47, 164.81, 207.65, 246.94, 329.63],
-  },
-  {
-    // 09 ChatGPT — Open A Major (x-0-2-2-2-0): A2, E3, A3, C#4, E4
-    symbol: 'A',
-    fullName: 'A Major',
-    freqs: [110.0, 164.81, 220.0, 277.18, 329.63],
-  },
-  {
-    // 10 Claude — Open D Minor (x-x-0-2-3-1): D3, A3, D4, F4
-    symbol: 'Dm',
-    fullName: 'D Minor',
-    freqs: [146.83, 220.0, 293.66, 349.23],
-  },
-  {
-    // 11 Magnific — Open Cadd9 (x-3-2-0-3-3): C3, E3, G3, D4, G4
-    symbol: 'Cadd9',
-    fullName: 'C add9',
-    freqs: [130.81, 164.81, 196.0, 293.66, 392.0],
-  },
-  {
-    // 12 Antigravity — Dreamy Gmaj7 (3-2-0-0-0-2): G2, B2, D3, G3, B3, F#4
-    symbol: 'Gmaj7',
-    fullName: 'G Major 7',
-    freqs: [98.0, 123.47, 146.83, 196.0, 246.94, 369.99],
-  },
+export const SPIDER_NOTES: readonly SpiderNoteSpec[] = [
+  { symbol: 'A3', freq: 220.0 }, // 00 After Effects
+  { symbol: 'B3', freq: 246.94 }, // 01 Premiere Pro
+  { symbol: 'C4', freq: 261.63 }, // 02 Photoshop
+  { symbol: 'D4', freq: 293.66 }, // 03 Illustrator
+  { symbol: 'D#4', freq: 311.13 }, // 04 Blender
+  { symbol: 'E4', freq: 329.63 }, // 05 Figma
+  { symbol: 'F4', freq: 349.23 }, // 06 Higgsfield
+  { symbol: 'G4', freq: 392.0 }, // 07 Flow
+  { symbol: 'G#4', freq: 415.3 }, // 08 ChatGPT
+  { symbol: 'A4', freq: 440.0 }, // 09 Claude
+  { symbol: 'B4', freq: 493.88 }, // 10 Magnific
+  { symbol: 'C5', freq: 523.25 }, // 11 Antigravity
+] as const;
+
+export interface SpiderSongStep {
+  noteIdx: number;
+  syllable: string;
+  line: string;
+  durationMs: number;
+  /** Optional fingerstyle acoustic bass root (Hz) struck gently underneath the melody */
+  bassHz?: number;
+}
+
+// Classic 1967 Spider-Man Theme melody in A Minor (exact phrasing & bluesy D#/G# swing)
+export const SPIDERMAN_SONG: readonly SpiderSongStep[] = [
+  // "Spider-Man, Spider-Man"
+  { noteIdx: 0, syllable: 'Spi-', line: 'Spider-Man, Spider-Man', durationMs: 240, bassHz: 110.0 },
+  { noteIdx: 2, syllable: 'der-', line: 'Spider-Man, Spider-Man', durationMs: 240 },
+  { noteIdx: 5, syllable: 'Man,', line: 'Spider-Man, Spider-Man', durationMs: 520, bassHz: 164.81 },
+  { noteIdx: 4, syllable: 'Spi-', line: 'Spider-Man, Spider-Man', durationMs: 240, bassHz: 110.0 },
+  { noteIdx: 2, syllable: 'der-', line: 'Spider-Man, Spider-Man', durationMs: 240 },
+  { noteIdx: 0, syllable: 'Man!', line: 'Spider-Man, Spider-Man', durationMs: 560, bassHz: 164.81 },
+
+  // "Does whatever a spider can"
+  { noteIdx: 0, syllable: 'Does', line: 'Does whatever a spider can', durationMs: 230, bassHz: 110.0 },
+  { noteIdx: 2, syllable: 'what-', line: 'Does whatever a spider can', durationMs: 220 },
+  { noteIdx: 5, syllable: 'ev-', line: 'Does whatever a spider can', durationMs: 240, bassHz: 164.81 },
+  { noteIdx: 6, syllable: 'er', line: 'Does whatever a spider can', durationMs: 220 },
+  { noteIdx: 5, syllable: 'a', line: 'Does whatever a spider can', durationMs: 220, bassHz: 110.0 },
+  { noteIdx: 3, syllable: 'spi-', line: 'Does whatever a spider can', durationMs: 230 },
+  { noteIdx: 2, syllable: 'der', line: 'Does whatever a spider can', durationMs: 230 },
+  { noteIdx: 0, syllable: 'can.', line: 'Does whatever a spider can', durationMs: 600, bassHz: 110.0 },
+
+  // "Spins a web, any size"
+  { noteIdx: 3, syllable: 'Spins', line: 'Spins a web, any size', durationMs: 240, bassHz: 146.83 },
+  { noteIdx: 6, syllable: 'a', line: 'Spins a web, any size', durationMs: 240 },
+  { noteIdx: 9, syllable: 'web,', line: 'Spins a web, any size', durationMs: 520, bassHz: 110.0 },
+  { noteIdx: 8, syllable: 'a-', line: 'Spins a web, any size', durationMs: 240, bassHz: 146.83 },
+  { noteIdx: 6, syllable: 'ny', line: 'Spins a web, any size', durationMs: 240 },
+  { noteIdx: 3, syllable: 'size,', line: 'Spins a web, any size', durationMs: 540, bassHz: 110.0 },
+
+  // "Catches thieves, just like flies"
+  { noteIdx: 0, syllable: 'Cat-', line: 'Catches thieves, just like flies', durationMs: 240, bassHz: 110.0 },
+  { noteIdx: 2, syllable: 'ches', line: 'Catches thieves, just like flies', durationMs: 240 },
+  { noteIdx: 5, syllable: 'thieves,', line: 'Catches thieves, just like flies', durationMs: 500, bassHz: 164.81 },
+  { noteIdx: 4, syllable: 'just', line: 'Catches thieves, just like flies', durationMs: 240, bassHz: 110.0 },
+  { noteIdx: 2, syllable: 'like', line: 'Catches thieves, just like flies', durationMs: 240 },
+  { noteIdx: 0, syllable: 'flies.', line: 'Catches thieves, just like flies', durationMs: 540, bassHz: 164.81 },
+
+  // "Look out! Here comes the Spider-Man!"
+  { noteIdx: 6, syllable: 'Look', line: 'Look out! Here comes the Spider-Man!', durationMs: 280, bassHz: 87.31 },
+  { noteIdx: 5, syllable: 'out!', line: 'Look out! Here comes the Spider-Man!', durationMs: 540, bassHz: 82.41 },
+  { noteIdx: 5, syllable: 'Here', line: 'Look out! Here comes the Spider-Man!', durationMs: 220, bassHz: 164.81 },
+  { noteIdx: 3, syllable: 'comes', line: 'Look out! Here comes the Spider-Man!', durationMs: 220 },
+  { noteIdx: 2, syllable: 'the', line: 'Look out! Here comes the Spider-Man!', durationMs: 220, bassHz: 123.47 },
+  { noteIdx: 1, syllable: 'Spi-', line: 'Look out! Here comes the Spider-Man!', durationMs: 220 },
+  { noteIdx: 2, syllable: 'der-', line: 'Look out! Here comes the Spider-Man!', durationMs: 220 },
+  { noteIdx: 0, syllable: 'Man!', line: 'Look out! Here comes the Spider-Man!', durationMs: 760, bassHz: 110.0 },
 ] as const;
 
 let sharedCtx: AudioContext | null = null;
@@ -90,7 +84,6 @@ let sparkleFilter: BiquadFilterNode | null = null;
 let warmthFilter: BiquadFilterNode | null = null;
 let compressor: DynamicsCompressorNode | null = null;
 let masterGain: GainNode | null = null;
-let activeChordGain: GainNode | null = null;
 let listenersBound = false;
 const bufferCache = new Map<number, AudioBuffer>();
 
@@ -103,24 +96,22 @@ function getAudioGraph() {
     if (!AC) return null;
     sharedCtx = new AC();
 
-    // Warm wooden acoustic guitar body resonance (~210Hz boost + gentle pick sparkle + silky top rolloff)
     bodyFilter = sharedCtx.createBiquadFilter();
     bodyFilter.type = 'peaking';
-    bodyFilter.frequency.value = 210;
-    bodyFilter.Q.value = 1.25;
-    bodyFilter.gain.value = 3.8;
+    bodyFilter.frequency.value = 225;
+    bodyFilter.Q.value = 1.3;
+    bodyFilter.gain.value = 4.0;
 
     sparkleFilter = sharedCtx.createBiquadFilter();
     sparkleFilter.type = 'highshelf';
-    sparkleFilter.frequency.value = 2600;
-    sparkleFilter.gain.value = 1.6;
+    sparkleFilter.frequency.value = 2500;
+    sparkleFilter.gain.value = 2.0;
 
     warmthFilter = sharedCtx.createBiquadFilter();
     warmthFilter.type = 'lowpass';
-    warmthFilter.frequency.value = 4300;
-    warmthFilter.Q.value = 0.65;
+    warmthFilter.frequency.value = 4400;
+    warmthFilter.Q.value = 0.68;
 
-    // Gentle studio compressor so full 6-string chords ring richly without ever clipping
     compressor = sharedCtx.createDynamicsCompressor();
     compressor.threshold.value = -14;
     compressor.knee.value = 14;
@@ -129,7 +120,7 @@ function getAudioGraph() {
     compressor.release.value = 0.16;
 
     masterGain = sharedCtx.createGain();
-    masterGain.gain.value = 0.44;
+    masterGain.gain.value = 0.46;
 
     bodyFilter.connect(sparkleFilter);
     sparkleFilter.connect(warmthFilter);
@@ -155,14 +146,13 @@ export function primeGuitarAudio() {
   window.addEventListener('touchstart', unlock, { passive: true });
 }
 
-/** Generates and caches a realistic 2.1s Karplus-Strong plucked acoustic guitar string AudioBuffer */
 function getPluckedStringBuffer(ctx: AudioContext, freq: number): AudioBuffer {
   const key = Math.round(freq * 100);
   const cached = bufferCache.get(key);
   if (cached) return cached;
 
   const sampleRate = ctx.sampleRate;
-  const durationSec = 2.1;
+  const durationSec = 1.65;
   const totalSamples = Math.floor(sampleRate * durationSec);
   const buffer = ctx.createBuffer(1, totalSamples, sampleRate);
   const out = buffer.getChannelData(0);
@@ -170,17 +160,16 @@ function getPluckedStringBuffer(ctx: AudioContext, freq: number): AudioBuffer {
   const period = Math.max(2, Math.round(sampleRate / freq));
   const ring = new Float32Array(period);
 
-  // Soft pick-exciter noise burst smoothed slightly (realistic acoustic plectrum attack)
+  // Crisp fingerstyle acoustic pick attack
   let prevNoise = 0;
   for (let i = 0; i < period; i++) {
     const white = Math.random() * 2 - 1;
-    prevNoise = 0.6 * white + 0.4 * prevNoise;
-    const fundamental = 0.28 * Math.sin((2 * Math.PI * i) / period);
-    ring[i] = Math.max(-1, Math.min(1, prevNoise * 0.82 + fundamental));
+    prevNoise = 0.64 * white + 0.36 * prevNoise;
+    const fundamental = 0.25 * Math.sin((2 * Math.PI * i) / period);
+    ring[i] = Math.max(-1, Math.min(1, prevNoise * 0.85 + fundamental));
   }
 
-  // Frequency-dependent damping so low bass strings sustain warmly and treble strings decay naturally
-  const decay = freq < 140 ? 0.9978 : freq < 260 ? 0.9968 : 0.9956;
+  const decay = freq < 160 ? 0.9972 : freq < 340 ? 0.996 : 0.9948;
   let ptr = 0;
   for (let i = 0; i < totalSamples; i++) {
     const curr = ring[ptr];
@@ -188,8 +177,8 @@ function getPluckedStringBuffer(ctx: AudioContext, freq: number): AudioBuffer {
     const filtered = 0.5 * (curr + next) * decay;
     ring[ptr] = filtered;
 
-    const envIn = i < 88 ? i / 88 : 1;
-    const envOut = i > totalSamples - 3200 ? (totalSamples - i) / 3200 : 1;
+    const envIn = i < 84 ? i / 84 : 1;
+    const envOut = i > totalSamples - 2600 ? (totalSamples - i) / 2600 : 1;
     out[i] = curr * envIn * envOut;
 
     ptr = (ptr + 1) % period;
@@ -199,8 +188,8 @@ function getPluckedStringBuffer(ctx: AudioContext, freq: number): AudioBuffer {
   return buffer;
 }
 
-/** Strums a full, warm acoustic guitar chord mapped to chip index (0..11) */
-export function strumGuitarChord(index: number) {
+/** Plucks a Spider-Man acoustic guitar note mapped to chip index (0..11), with optional bass accompaniment */
+export function pluckSpiderNote(index: number, bassHz?: number) {
   const graph = getAudioGraph();
   if (!graph) return;
   const { ctx, input } = graph;
@@ -208,45 +197,29 @@ export function strumGuitarChord(index: number) {
   const trigger = () => {
     if (ctx.state !== 'running') return;
     const now = ctx.currentTime;
-    const chord = GUITAR_CHORDS[index % GUITAR_CHORDS.length];
+    const note = SPIDER_NOTES[index % SPIDER_NOTES.length];
 
-    // Smoothly damp any ringing previous chord when switching chords (natural guitarist hand lift)
-    if (activeChordGain) {
-      const prev = activeChordGain;
-      try {
-        prev.gain.cancelScheduledValues(now);
-        prev.gain.setTargetAtTime(0.0001, now, 0.042);
-      } catch {
-        // Ignore already-completed audio nodes
-      }
+    // Main melody string
+    const melBuf = getPluckedStringBuffer(ctx, note.freq);
+    const melSrc = ctx.createBufferSource();
+    melSrc.buffer = melBuf;
+    const melGain = ctx.createGain();
+    melGain.gain.value = 0.82 + Math.random() * 0.08;
+    melSrc.connect(melGain);
+    melGain.connect(input);
+    melSrc.start(now);
+
+    // Optional warm acoustic bass thumb pluck underneath for full fingerstyle groove
+    if (bassHz) {
+      const bassBuf = getPluckedStringBuffer(ctx, bassHz);
+      const bassSrc = ctx.createBufferSource();
+      bassSrc.buffer = bassBuf;
+      const bassGain = ctx.createGain();
+      bassGain.gain.value = 0.36;
+      bassSrc.connect(bassGain);
+      bassGain.connect(input);
+      bassSrc.start(now);
     }
-
-    const chordGain = ctx.createGain();
-    chordGain.gain.setValueAtTime(1, now);
-    chordGain.connect(input);
-    activeChordGain = chordGain;
-
-    const stringCount = chord.freqs.length;
-    // Natural downstroke sweep across the strings (~13ms per string, ~65ms total)
-    const strumSpacing = 0.0135;
-
-    chord.freqs.forEach((freq, sIdx) => {
-      const buf = getPluckedStringBuffer(ctx, freq);
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-
-      // Balanced string mix: warm bass root + slightly brighter top shimmer
-      const stringGain = ctx.createGain();
-      const baseLevel = (sIdx === 0 ? 0.34 : 0.28) * (5 / Math.max(4, stringCount));
-      const humanVelocity = 0.92 + Math.random() * 0.14;
-      stringGain.gain.value = baseLevel * humanVelocity;
-
-      src.connect(stringGain);
-      stringGain.connect(chordGain);
-
-      const jitter = Math.random() * 0.0028;
-      src.start(now + sIdx * strumSpacing + jitter);
-    });
   };
 
   if (ctx.state === 'suspended') {
@@ -256,30 +229,28 @@ export function strumGuitarChord(index: number) {
   }
 }
 
-/** Soft wooden acoustic guitar body knock/tap for looper & rhythm beat */
-export function playWoodTap(accent = false) {
+/** Iconic dramatic A Minor acoustic chord strum at the finale ("...Spider-Man!") */
+export function strumAmFinale() {
   const graph = getAudioGraph();
   if (!graph) return;
   const { ctx, input } = graph;
   if (ctx.state !== 'running') return;
 
   const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(accent ? 210 : 148, now);
-  osc.frequency.exponentialRampToValueAtTime(accent ? 88 : 68, now + 0.055);
-
-  gain.gain.setValueAtTime(accent ? 0.24 : 0.14, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-
-  osc.connect(gain);
-  gain.connect(input);
-  osc.start(now);
-  osc.stop(now + 0.085);
+  const freqs = [110.0, 164.81, 220.0, 261.63, 329.63, 440.0]; // A2 E3 A3 C4 E4 A4
+  freqs.forEach((f, idx) => {
+    const buf = getPluckedStringBuffer(ctx, f);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = 0.28;
+    src.connect(g);
+    g.connect(input);
+    src.start(now + idx * 0.014);
+  });
 }
 
-/** Subtle palm-muted acoustic string thud for wrong note / miss feedback */
+/** Subtle palm-muted acoustic string thud when clicking the wrong chip in Play Along mode */
 export function playMutedThud() {
   const graph = getAudioGraph();
   if (!graph) return;
@@ -309,25 +280,4 @@ export function playMutedThud() {
   filter.connect(gain);
   gain.connect(input);
   src.start(now);
-}
-
-/** Warm upward acoustic guitar arpeggio flourish on song/round completion */
-export function playSuccessFlourish() {
-  const graph = getAudioGraph();
-  if (!graph) return;
-  const { ctx, input } = graph;
-  if (ctx.state !== 'running') return;
-
-  const now = ctx.currentTime;
-  const notes = [392.0, 493.88, 587.33, 783.99]; // G4, B4, D5, G5
-  notes.forEach((freq, idx) => {
-    const buf = getPluckedStringBuffer(ctx, freq);
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const g = ctx.createGain();
-    g.gain.value = 0.28;
-    src.connect(g);
-    g.connect(input);
-    src.start(now + idx * 0.065);
-  });
 }

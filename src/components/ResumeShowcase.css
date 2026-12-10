@@ -688,13 +688,12 @@
 }
 
 .resume-showcase .rs-tools li.rs-tool-chip:hover .rs-tool-note,
-.resume-showcase .rs-tools li.rs-tool-chip.is-plucked .rs-tool-note,
-.resume-showcase .rs-tools li.rs-tool-chip.is-target .rs-tool-note {
+.resume-showcase .rs-tools li.rs-tool-chip.is-plucked .rs-tool-note {
   color: var(--blue);
   border-left-color: rgba(39, 63, 245, 0.28);
 }
 
-/* Interactive 5-Mode Software Guitar Arcade HUD & Chip States */
+/* Spider-Man Acoustic Theme Controls & Minimal Lyric Ribbon */
 .resume-showcase .rs-tools-head {
   display: flex;
   align-items: center;
@@ -708,256 +707,129 @@
   margin-bottom: 0;
 }
 
-.resume-showcase .rs-game-tabs {
+.resume-showcase .rs-spider-controls {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 999px;
-  border: 1px solid rgba(17, 17, 20, 0.1);
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 2px 8px rgba(17, 17, 20, 0.04);
+  gap: 0.35rem;
 }
 
-.resume-showcase .rs-game-tab {
+.resume-showcase .rs-spider-btn {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 3px 8px;
-  border: 0;
+  gap: 0.34rem;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: transparent;
-  color: rgba(17, 17, 20, 0.62);
-  font: 500 10.5px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  border: 1px solid rgba(17, 17, 20, 0.14);
+  background: rgba(255, 255, 255, 0.94);
+  color: #111112;
+  font: 500 11px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
+  box-shadow: 0 2px 6px rgba(17, 17, 20, 0.05);
+  transition: all 180ms ease;
 }
 
-.resume-showcase .rs-game-tab:hover {
-  color: #111112;
-  background: rgba(17, 17, 20, 0.05);
+.resume-showcase .rs-spider-btn:hover {
+  border-color: rgba(220, 38, 38, 0.45);
+  color: #dc2626;
+  transform: translateY(-1px);
 }
 
-.resume-showcase .rs-game-tab.is-active {
-  background: #111112;
+.resume-showcase .rs-spider-btn.is-playing,
+.resume-showcase .rs-spider-btn.is-active {
+  background: #dc2626;
+  border-color: #dc2626;
   color: #ffffff;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
 }
 
-.resume-showcase .rs-game-num {
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 9.5px;
-  opacity: 0.7;
+.resume-showcase .rs-spider-ico {
+  width: 13px;
+  height: 13px;
+  flex: none;
 }
 
-.resume-showcase .rs-game-hud {
-  margin-bottom: 0.68rem;
-  padding: 0.54rem 0.72rem;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(17, 17, 20, 0.09);
-  background: rgba(250, 250, 253, 0.94);
-  box-shadow: 0 4px 14px -4px rgba(17, 17, 20, 0.06);
-  display: flex;
-  flex-direction: column;
-  gap: 0.44rem;
+.resume-showcase .rs-spider-ribbon {
+  margin-bottom: 0.65rem;
+  padding: 0.48rem 0.72rem;
+  border-radius: 0.72rem;
+  border: 1px solid rgba(220, 38, 38, 0.18);
+  background: rgba(255, 251, 251, 0.95);
+  box-shadow: 0 4px 14px -4px rgba(220, 38, 38, 0.1);
 }
 
-.resume-showcase .rs-hud-row {
+.resume-showcase .rs-spider-ribbon-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.45rem;
+  margin-bottom: 0.36rem;
 }
 
-.resume-showcase .rs-hud-pills {
+.resume-showcase .rs-spider-lyric {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.3rem;
-}
-
-.resume-showcase .rs-hud-chip {
-  padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(17, 17, 20, 0.12);
-  background: #ffffff;
-  color: rgba(17, 17, 20, 0.72);
-  font: 500 10.5px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
-  cursor: pointer;
-  transition: all 150ms ease;
-}
-
-.resume-showcase .rs-hud-chip:hover {
-  border-color: rgba(17, 17, 20, 0.28);
+  gap: 0.45rem;
+  font-size: 12px;
   color: #111112;
 }
 
-.resume-showcase .rs-hud-chip.is-active {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #ffffff;
-}
-
-.resume-showcase .rs-hud-chip.is-rec {
+.resume-showcase .rs-spider-syllable {
+  padding: 1px 6px;
+  border-radius: 4px;
   background: #dc2626;
-  border-color: #dc2626;
   color: #ffffff;
+  font: 600 10.5px/1.25 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
-.resume-showcase .rs-hud-action {
-  padding: 3px 10px;
+.resume-showcase .rs-spider-line {
+  font-weight: 500;
+  color: rgba(17, 17, 20, 0.76);
+  letter-spacing: -0.015em;
+}
+
+.resume-showcase .rs-spider-meta {
+  font: 500 11px/1.2 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color: rgba(17, 17, 20, 0.6);
+}
+
+.resume-showcase .rs-spider-replay {
+  padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid #111112;
-  background: #111112;
+  border: 1px solid #dc2626;
+  background: #dc2626;
   color: #ffffff;
   font: 500 10.5px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
   cursor: pointer;
-  transition: transform 150ms ease, opacity 150ms ease;
 }
 
-.resume-showcase .rs-hud-action:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.resume-showcase .rs-hud-action:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.resume-showcase .rs-hud-status {
-  font: 500 11.5px/1.3 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  color: rgba(17, 17, 20, 0.72);
-  letter-spacing: -0.01em;
-}
-
-.resume-showcase .rs-song-track {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.32rem;
-}
-
-.resume-showcase .rs-song-dot {
-  padding: 2px 6px;
-  border-radius: 5px;
-  border: 1px solid rgba(17, 17, 20, 0.12);
-  background: #ffffff;
-  font: 600 10px/1.2 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  color: rgba(17, 17, 20, 0.5);
-  transition: all 180ms ease;
-}
-
-.resume-showcase .rs-song-dot.is-now {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #ffffff;
-  transform: scale(1.08);
-  box-shadow: 0 2px 10px rgba(39, 63, 245, 0.32);
-}
-
-.resume-showcase .rs-song-dot.is-done {
-  background: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: #047857;
-}
-
-.resume-showcase .rs-loop-slots {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-}
-
-.resume-showcase .rs-loop-slot {
-  min-width: 2.3rem;
-  padding: 3px 7px;
-  border-radius: 6px;
-  border: 1px dashed rgba(17, 17, 20, 0.22);
-  background: #ffffff;
-  text-align: center;
-  font: 600 10.5px/1.2 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  color: rgba(17, 17, 20, 0.35);
-  transition: all 160ms ease;
-}
-
-.resume-showcase .rs-loop-slot.is-filled {
-  border-style: solid;
-  border-color: rgba(17, 17, 20, 0.2);
-  color: #111112;
-}
-
-.resume-showcase .rs-loop-slot.is-playing {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #ffffff;
-  box-shadow: 0 3px 10px rgba(39, 63, 245, 0.34);
-}
-
-.resume-showcase .rs-rush-lane {
-  position: relative;
-  height: 36px;
-  border-radius: 8px;
-  border: 1px solid rgba(17, 17, 20, 0.1);
-  background: linear-gradient(90deg, rgba(39, 63, 245, 0.05) 0%, #ffffff 28%, #ffffff 100%);
+.resume-showcase .rs-spider-bar {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.12);
   overflow: hidden;
 }
 
-.resume-showcase .rs-rush-hitline {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 18%;
-  width: 2px;
-  background: var(--blue);
-  box-shadow: 0 0 10px rgba(39, 63, 245, 0.45);
+.resume-showcase .rs-spider-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #dc2626 0%, #273ff5 100%);
+  transition: width 180ms ease;
 }
 
-.resume-showcase .rs-rush-hitline span {
-  position: absolute;
-  top: 2px;
-  left: 5px;
-  font: 600 8px/1 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  letter-spacing: 0.08em;
-  color: var(--blue);
-}
-
-.resume-showcase .rs-rush-pill {
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #111112;
-  color: #ffffff;
-  font: 600 10.5px/1.1 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(17, 17, 20, 0.2);
-  will-change: left;
-}
-
-.resume-showcase .rs-rush-pill.is-perfect,
-.resume-showcase .rs-rush-pill.is-good {
-  background: #10b981;
-  opacity: 0.35;
-}
-
-.resume-showcase .rs-rush-pill.is-miss {
-  background: #ef4444;
-  opacity: 0.35;
-}
-
-@keyframes rs-chip-target-pulse {
+@keyframes rs-spider-chip-pulse {
   0%,
   100% {
     box-shadow:
-      0 0 0 2px rgba(39, 63, 245, 0.85),
-      0 6px 18px rgba(39, 63, 245, 0.24);
+      0 0 0 2px rgba(220, 38, 38, 0.85),
+      0 6px 18px rgba(220, 38, 38, 0.22);
   }
   50% {
     box-shadow:
-      0 0 0 3px rgba(39, 63, 245, 1),
-      0 10px 24px rgba(39, 63, 245, 0.36);
+      0 0 0 3px rgba(220, 38, 38, 1),
+      0 10px 24px rgba(220, 38, 38, 0.34);
   }
 }
 
@@ -974,15 +846,15 @@
   }
 }
 
-.resume-showcase .rs-tools li.rs-tool-chip.is-target {
-  border-color: var(--blue);
-  background: rgba(244, 246, 255, 0.98);
-  animation: rs-chip-target-pulse 1.15s ease-in-out infinite;
+.resume-showcase .rs-tools li.rs-tool-chip.is-spider-lit {
+  border-color: #dc2626;
+  background: rgba(255, 245, 245, 0.98);
+  animation: rs-spider-chip-pulse 0.95s ease-in-out infinite;
 }
 
-.resume-showcase .rs-tools li.rs-tool-chip.is-good {
-  border-color: #10b981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.65), 0 6px 16px rgba(16, 185, 129, 0.22);
+.resume-showcase .rs-tools li.rs-tool-chip.is-spider-lit .rs-tool-note {
+  color: #dc2626;
+  border-left-color: rgba(220, 38, 38, 0.32);
 }
 
 .resume-showcase .rs-tools li.rs-tool-chip.is-wrong {
