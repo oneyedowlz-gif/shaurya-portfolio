@@ -255,3 +255,79 @@ export function strumGuitarChord(index: number) {
     trigger();
   }
 }
+
+/** Soft wooden acoustic guitar body knock/tap for looper & rhythm beat */
+export function playWoodTap(accent = false) {
+  const graph = getAudioGraph();
+  if (!graph) return;
+  const { ctx, input } = graph;
+  if (ctx.state !== 'running') return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(accent ? 210 : 148, now);
+  osc.frequency.exponentialRampToValueAtTime(accent ? 88 : 68, now + 0.055);
+
+  gain.gain.setValueAtTime(accent ? 0.24 : 0.14, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+  osc.connect(gain);
+  gain.connect(input);
+  osc.start(now);
+  osc.stop(now + 0.085);
+}
+
+/** Subtle palm-muted acoustic string thud for wrong note / miss feedback */
+export function playMutedThud() {
+  const graph = getAudioGraph();
+  if (!graph) return;
+  const { ctx, input } = graph;
+  if (ctx.state !== 'running') return;
+
+  const now = ctx.currentTime;
+  const bufLen = Math.floor(ctx.sampleRate * 0.07);
+  const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufLen; i++) {
+    const env = Math.pow(1 - i / bufLen, 2.6);
+    data[i] = (Math.random() * 2 - 1) * env * 0.55;
+  }
+
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 260;
+  filter.Q.value = 1.6;
+
+  const gain = ctx.createGain();
+  gain.gain.value = 0.42;
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(input);
+  src.start(now);
+}
+
+/** Warm upward acoustic guitar arpeggio flourish on song/round completion */
+export function playSuccessFlourish() {
+  const graph = getAudioGraph();
+  if (!graph) return;
+  const { ctx, input } = graph;
+  if (ctx.state !== 'running') return;
+
+  const now = ctx.currentTime;
+  const notes = [392.0, 493.88, 587.33, 783.99]; // G4, B4, D5, G5
+  notes.forEach((freq, idx) => {
+    const buf = getPluckedStringBuffer(ctx, freq);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = 0.28;
+    src.connect(g);
+    g.connect(input);
+    src.start(now + idx * 0.065);
+  });
+}

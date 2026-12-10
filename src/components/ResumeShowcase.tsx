@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
-import { GUITAR_CHORDS, primeGuitarAudio, strumGuitarChord } from '../utils/guitarAudio';
+import { useState } from 'react';
 import { ArtSelectBox } from './ArtSelectBox';
 import { CreativeMacroDeck3D } from './CreativeMacroDeck3D';
 import { EducationHeading } from './EducationHeading';
 import { EmploymentHistoryHeading } from './EmploymentHistoryHeading';
 import { OP1Synthesizer } from './OP1Synthesizer';
-import { SOFTWARE_TOOLS } from './SoftwareIcons';
+import { SoftwareGuitarArcade } from './SoftwareGuitarArcade';
 import './ResumeShowcase.css';
 
 type HardwareMode = 'deck' | 'op1';
@@ -13,17 +12,6 @@ type HardwareMode = 'deck' | 'op1';
 export function ResumeShowcase() {
   const [synthFocused, setSynthFocused] = useState(false);
   const [hardware, setHardware] = useState<HardwareMode>('deck');
-  const [pluckedId, setPluckedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    primeGuitarAudio();
-  }, []);
-
-  const handlePluckTool = (id: string, idx: number) => {
-    strumGuitarChord(idx);
-    setPluckedId(null);
-    window.requestAnimationFrame(() => setPluckedId(id));
-  };
 
   const toggleHardware = () => {
     setHardware((prev) => (prev === 'deck' ? 'op1' : 'deck'));
@@ -277,30 +265,7 @@ export function ResumeShowcase() {
               <li>Logo design</li>
             </ul>
           </section>
-          <section className="rs-tools">
-            <h2>Software expertise</h2>
-            <ul className="rs-tools-icons">
-              {SOFTWARE_TOOLS.map((tool, idx) => {
-                const chord = GUITAR_CHORDS[idx % GUITAR_CHORDS.length];
-                return (
-                  <li
-                    key={tool.id}
-                    onMouseEnter={() => handlePluckTool(tool.id, idx)}
-                    onPointerDown={() => handlePluckTool(tool.id, idx)}
-                    className={`rs-tool-chip${pluckedId === tool.id ? ' is-plucked' : ''}`}
-                    title={`${tool.name} — ${chord.fullName} chord (hover or click to strum)`}
-                    style={{ ['--tool-glow' as string]: tool.glow }}
-                  >
-                    <span className="rs-tool-icon" aria-hidden="true">
-                      {tool.renderIcon()}
-                    </span>
-                    <span className="rs-tool-label">{tool.shortName}</span>
-                    <span className="rs-tool-note">{chord.symbol}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          <SoftwareGuitarArcade />
         </div>
       </div>
     </section>
