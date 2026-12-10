@@ -245,7 +245,7 @@
   transform: translateY(0);
 }
 
-/* Living Auto-Resize Choreography: Cursor grabs top-right handle and smoothly resizes "Art" */
+/* Living Auto-Resize Choreography: Cursor grabs top-right handle and smoothly drags diagonally */
 @keyframes rs-box-resize-demo {
   0%,
   18% {
@@ -255,13 +255,13 @@
     transform: scale(1, 1);
   }
   46% {
-    transform: scale(1.15, 1.08);
+    transform: scale(1.18, 1.11);
   }
   53% {
-    transform: scale(1.15, 1.08);
+    transform: scale(1.18, 1.11);
   }
   70% {
-    transform: scale(0.94, 0.96);
+    transform: scale(0.92, 0.94);
   }
   84%,
   100% {
@@ -269,11 +269,11 @@
   }
 }
 
-/* Counter-scale + glide keeps cursor arrow & Drag pill 100% razor-sharp while riding the top-right corner */
+/* Counter-scale + glide keeps cursor arrow & Drag pill 100% razor-sharp while pulling from the top-right corner */
 @keyframes rs-cursor-resize-demo {
   0%,
   5% {
-    transform: translate3d(16px, 14px, 0) scale(1, 1);
+    transform: translate3d(18px, -8px, 0) scale(1, 1);
   }
   18% {
     transform: translate3d(0px, 0px, 0) scale(1, 1);
@@ -282,20 +282,20 @@
     transform: translate3d(0px, 0px, 0) scale(0.88, 0.88);
   }
   46% {
-    transform: translate3d(0px, 0px, 0) scale(0.87, 0.926);
+    transform: translate3d(0px, 0px, 0) scale(0.847, 0.901);
   }
   53% {
-    transform: translate3d(0px, 0px, 0) scale(0.87, 0.926);
+    transform: translate3d(0px, 0px, 0) scale(0.847, 0.901);
   }
   70% {
-    transform: translate3d(0px, 0px, 0) scale(1.064, 1.042);
+    transform: translate3d(0px, 0px, 0) scale(1.087, 1.064);
   }
   84% {
     transform: translate3d(0px, 0px, 0) scale(1, 1);
   }
   95%,
   100% {
-    transform: translate3d(16px, 14px, 0) scale(1, 1);
+    transform: translate3d(18px, -8px, 0) scale(1, 1);
   }
 }
 
