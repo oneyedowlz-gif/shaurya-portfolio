@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { GUITAR_NOTES, pluckGuitarString, primeGuitarAudio } from '../utils/guitarAudio';
+import { GUITAR_CHORDS, primeGuitarAudio, strumGuitarChord } from '../utils/guitarAudio';
 import { ArtSelectBox } from './ArtSelectBox';
 import { CreativeMacroDeck3D } from './CreativeMacroDeck3D';
 import { EducationHeading } from './EducationHeading';
@@ -20,7 +20,7 @@ export function ResumeShowcase() {
   }, []);
 
   const handlePluckTool = (id: string, idx: number) => {
-    pluckGuitarString(idx);
+    strumGuitarChord(idx);
     setPluckedId(null);
     window.requestAnimationFrame(() => setPluckedId(id));
   };
@@ -303,21 +303,21 @@ export function ResumeShowcase() {
             <h2>Software expertise</h2>
             <ul className="rs-tools-icons">
               {SOFTWARE_TOOLS.map((tool, idx) => {
-                const note = GUITAR_NOTES[idx % GUITAR_NOTES.length];
+                const chord = GUITAR_CHORDS[idx % GUITAR_CHORDS.length];
                 return (
                   <li
                     key={tool.id}
                     onMouseEnter={() => handlePluckTool(tool.id, idx)}
                     onPointerDown={() => handlePluckTool(tool.id, idx)}
                     className={`rs-tool-chip${pluckedId === tool.id ? ' is-plucked' : ''}`}
-                    title={`${tool.name} (${note}) — hover or click to play`}
+                    title={`${tool.name} — ${chord.fullName} chord (hover or click to strum)`}
                     style={{ ['--tool-glow' as string]: tool.glow }}
                   >
                     <span className="rs-tool-icon" aria-hidden="true">
                       {tool.renderIcon()}
                     </span>
                     <span className="rs-tool-label">{tool.shortName}</span>
-                    <span className="rs-tool-note">{note}</span>
+                    <span className="rs-tool-note">{chord.symbol}</span>
                   </li>
                 );
               })}
