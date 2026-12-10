@@ -9,12 +9,19 @@ import {
 import type { GraphicItem } from '../data/portfolio';
 import { BomberHeadBentoModal } from './BomberHeadBentoModal';
 import { BreakfastClubBentoModal } from './BreakfastClubBentoModal';
+import { HinduHumsafarBentoModal } from './HinduHumsafarBentoModal';
 import type { LightboxImage } from './Lightbox';
 import { OpheliaBentoModal } from './OpheliaBentoCard';
 import { PaintPourBentoModal } from './PaintPourBentoModal';
 import { PlantShalaBentoModal } from './PlantShalaBentoModal';
 
-type BentoBrandKey = 'ophelia' | 'breakfast-club' | 'paint-pour' | 'plant-shala' | 'bomber-head';
+type BentoBrandKey =
+  | 'ophelia'
+  | 'breakfast-club'
+  | 'paint-pour'
+  | 'plant-shala'
+  | 'bomber-head'
+  | 'hindu-humsafar';
 
 interface LogosCreativeShowcaseProps {
   logos: GraphicItem[];
@@ -262,6 +269,10 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
         openBentoNow('bomber-head');
         return;
       }
+      if (item.id === 'logo-hind-hum') {
+        openBentoNow('hindu-humsafar');
+        return;
+      }
       onPreviewImage({
         src: item.image,
         title: item.title,
@@ -468,7 +479,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                     ? 'plant-shala'
                     : item.id === 'logo-bomber-head'
                       ? 'bomber-head'
-                      : null;
+                      : item.id === 'logo-hind-hum'
+                        ? 'hindu-humsafar'
+                        : null;
           const isSideHovered = !isCenter && hoveredSideIdx === idx;
 
           const sign = offset === 0 ? 0 : Math.sign(offset);
@@ -548,7 +561,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                             ? 'border-[#2e6c3c]/26 bg-[#f7f3e8]/96 shadow-[0_8px_22px_rgba(46,108,60,0.14)] hover:border-[#2e6c3c]/60 hover:shadow-[0_12px_28px_rgba(46,108,60,0.22)]'
                             : bentoKey === 'bomber-head'
                               ? 'border-[#ff5a1f]/35 bg-[#f5f5f2]/96 shadow-[0_8px_22px_rgba(255,90,31,0.15)] hover:border-[#ff5a1f]/75 hover:shadow-[0_12px_28px_rgba(255,90,31,0.25)]'
-                              : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)] hover:border-[#4a253b]/55 hover:shadow-[0_12px_28px_rgba(74,37,59,0.2)]'
+                              : bentoKey === 'hindu-humsafar'
+                                ? 'border-[#73172f]/26 bg-[#faf4ea]/96 shadow-[0_8px_22px_rgba(115,23,47,0.14)] hover:border-[#73172f]/60 hover:shadow-[0_12px_28px_rgba(115,23,47,0.24)]'
+                                : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)] hover:border-[#4a253b]/55 hover:shadow-[0_12px_28px_rgba(74,37,59,0.2)]'
                     }`}
                   >
                     <span
@@ -562,7 +577,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                               ? 'text-[#6bc34a]'
                               : bentoKey === 'bomber-head'
                                 ? 'text-[#ff5a1f]'
-                                : 'text-[#c89d66]'
+                                : bentoKey === 'hindu-humsafar'
+                                  ? 'text-[#b8925a]'
+                                  : 'text-[#c89d66]'
                       }`}
                     >
                       &#10022;
@@ -577,7 +594,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                               ? 'text-[#2e6c3c]'
                               : bentoKey === 'bomber-head'
                                 ? 'text-[#0c0c0c]'
-                                : 'text-[#2d1424]'
+                                : bentoKey === 'hindu-humsafar'
+                                  ? 'text-[#73172f]'
+                                  : 'text-[#2d1424]'
                       }`}
                       style={{
                         fontFamily: "'Pinyon Script', Georgia, 'Times New Roman', serif",
@@ -596,7 +615,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                               ? 'text-[#6bc34a]'
                               : bentoKey === 'bomber-head'
                                 ? 'text-[#ff5a1f]'
-                                : 'text-[#c89d66]'
+                                : bentoKey === 'hindu-humsafar'
+                                  ? 'text-[#b8925a]'
+                                  : 'text-[#c89d66]'
                       }`}
                     >
                       &#10022;
@@ -623,7 +644,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                               ? '#2e6c3c'
                               : bentoKey === 'bomber-head'
                                 ? '#0c0c0c'
-                                : '#3b1b2f'
+                                : bentoKey === 'hindu-humsafar'
+                                  ? '#73172f'
+                                  : '#3b1b2f'
                       }
                       strokeWidth="1.9"
                       strokeLinecap="round"
@@ -640,7 +663,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                               ? '#2e6c3c'
                               : bentoKey === 'bomber-head'
                                 ? '#0c0c0c'
-                                : '#3b1b2f'
+                                : bentoKey === 'hindu-humsafar'
+                                  ? '#73172f'
+                                  : '#3b1b2f'
                       }
                       strokeWidth="1.9"
                       strokeLinecap="round"
@@ -657,7 +682,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                               ? '#6bc34a'
                               : bentoKey === 'bomber-head'
                                 ? '#ff5a1f'
-                                : '#c89d66'
+                                : bentoKey === 'hindu-humsafar'
+                                  ? '#b8925a'
+                                  : '#c89d66'
                       }
                     />
                   </svg>
@@ -715,7 +742,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                   />
                 )}
 
-                {/* Top-Right Brand Bento Pill (when Ophelia, Breakfast Club, Paint & Pour, Plant Shala, or Bomber Head is centered) */}
+                {/* Top-Right Brand Bento Pill (when any Bento-enabled brand is centered) */}
                 {isCenter && bentoKey && (
                   <span
                     className={`absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium shadow-sm backdrop-blur-sm ${
@@ -727,7 +754,9 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                             ? 'border-[#6bc34a]/75 bg-[#1e4b28]/92 text-[#f7f3e8]'
                             : bentoKey === 'bomber-head'
                               ? 'border-[#ff5a1f]/75 bg-[#0c0c0c]/92 text-[#ff8659]'
-                              : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
+                              : bentoKey === 'hindu-humsafar'
+                                ? 'border-[#d7b68c]/75 bg-[#4a0e20]/92 text-[#faf4ea]'
+                                : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
                     }`}
                   >
                     <span aria-hidden="true">&#10022;</span>
@@ -862,6 +891,14 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
       {/* Choreographed 8-Tile Bomber Head Brand Bento Modal */}
       <BomberHeadBentoModal
         open={activeBento === 'bomber-head'}
+        closing={bentoClosing}
+        onClose={closeBento}
+        onPreviewImage={onPreviewImage}
+      />
+
+      {/* Choreographed 9-Tile Hindu Humsafar Brand Bento Modal */}
+      <HinduHumsafarBentoModal
+        open={activeBento === 'hindu-humsafar'}
         closing={bentoClosing}
         onClose={closeBento}
         onPreviewImage={onPreviewImage}
