@@ -112,19 +112,25 @@ export function ArtSelectBox({ children }: ArtSelectBoxProps) {
   const liveW = Math.round(baseDims.w * scale.x);
   const liveH = Math.round(baseDims.h * scale.y);
 
+  const isDemoActive = !isHovered && !isDragging;
+
   return (
     <span className="rs-art-line">
       <span
         ref={boxRef}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`rs-art-select${isDragging ? ' is-dragging' : ''}${isHovered ? ' is-hovered' : ''}`}
-        style={{
-          transform: `scale(${scale.x.toFixed(3)}, ${scale.y.toFixed(3)})`,
-          transition: isDragging
-            ? 'none'
-            : 'transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)',
-        }}
+        className={`rs-art-select${isDragging ? ' is-dragging' : ''}${isHovered ? ' is-hovered' : ''}${isDemoActive ? ' is-demo' : ''}`}
+        style={
+          isDemoActive
+            ? undefined
+            : {
+                transform: `scale(${scale.x.toFixed(3)}, ${scale.y.toFixed(3)})`,
+                transition: isDragging
+                  ? 'none'
+                  : 'transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+              }
+        }
       >
         {/* Subtle internal typographic drafting grid */}
         <span className="rs-art-grid" aria-hidden="true" />
@@ -151,27 +157,29 @@ export function ArtSelectBox({ children }: ArtSelectBoxProps) {
           {liveW} × {liveH}
         </span>
 
-        {/* Floating Hovering Designer Mouse Cursor Icon pointing at top-right handle */}
+        {/* Floating Hovering Designer Mouse Cursor actively grabbing & resizing the top-right handle */}
         <span
           aria-hidden="true"
           className={`rs-art-cursor${isHovered || isDragging ? ' is-hidden' : ''}`}
         >
-          <svg
-            width="18"
-            height="20"
-            viewBox="0 0 18 20"
-            fill="none"
-            className="rs-art-cursor-svg"
-          >
-            <path
-              d="M2.2 1.8L15.6 8.9L9.4 10.7L6.7 16.9L2.2 1.8Z"
-              fill="#273ff5"
-              stroke="#ffffff"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span className="rs-art-cursor-tag">Drag</span>
+          <span className="rs-art-cursor-inner">
+            <svg
+              width="18"
+              height="20"
+              viewBox="0 0 18 20"
+              fill="none"
+              className="rs-art-cursor-svg"
+            >
+              <path
+                d="M2.2 1.8L15.6 8.9L9.4 10.7L6.7 16.9L2.2 1.8Z"
+                fill="#273ff5"
+                stroke="#ffffff"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="rs-art-cursor-tag">Drag</span>
+          </span>
         </span>
       </span>
     </span>

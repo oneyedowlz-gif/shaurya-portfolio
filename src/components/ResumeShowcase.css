@@ -245,32 +245,111 @@
   transform: translateY(0);
 }
 
-/* Floating Figma-style Hovering Mouse Cursor Hint on the "Art" Selection Box */
-@keyframes rs-cursor-hover {
+/* Living Auto-Resize Choreography: Cursor grabs top-right handle and smoothly resizes "Art" */
+@keyframes rs-box-resize-demo {
   0%,
+  18% {
+    transform: scale(1, 1);
+  }
+  23% {
+    transform: scale(1, 1);
+  }
+  46% {
+    transform: scale(1.15, 1.08);
+  }
+  53% {
+    transform: scale(1.15, 1.08);
+  }
+  70% {
+    transform: scale(0.94, 0.96);
+  }
+  84%,
   100% {
-    transform: translate3d(0, 0, 0);
+    transform: scale(1, 1);
   }
-  50% {
-    transform: translate3d(5px, 5px, 0);
+}
+
+/* Counter-scale + glide keeps cursor arrow & Drag pill 100% razor-sharp while riding the top-right corner */
+@keyframes rs-cursor-resize-demo {
+  0%,
+  5% {
+    transform: translate3d(16px, 14px, 0) scale(1, 1);
   }
+  18% {
+    transform: translate3d(0px, 0px, 0) scale(1, 1);
+  }
+  22% {
+    transform: translate3d(0px, 0px, 0) scale(0.88, 0.88);
+  }
+  46% {
+    transform: translate3d(0px, 0px, 0) scale(0.87, 0.926);
+  }
+  53% {
+    transform: translate3d(0px, 0px, 0) scale(0.87, 0.926);
+  }
+  70% {
+    transform: translate3d(0px, 0px, 0) scale(1.064, 1.042);
+  }
+  84% {
+    transform: translate3d(0px, 0px, 0) scale(1, 1);
+  }
+  95%,
+  100% {
+    transform: translate3d(16px, 14px, 0) scale(1, 1);
+  }
+}
+
+@keyframes rs-handle-grab-demo {
+  0%,
+  18% {
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(39, 63, 245, 0.18);
+  }
+  22%,
+  83% {
+    background-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(39, 63, 245, 0.22);
+  }
+  88%,
+  100% {
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(39, 63, 245, 0.18);
+  }
+}
+
+.resume-showcase .rs-art-select.is-demo {
+  animation: rs-box-resize-demo 5.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  will-change: transform;
+}
+
+.resume-showcase .rs-art-select.is-demo .rs-handle-ne {
+  animation: rs-handle-grab-demo 5.4s ease-in-out infinite;
 }
 
 .resume-showcase .rs-art-cursor {
   position: absolute;
-  top: 2px;
-  left: calc(100% + 5px);
-  display: inline-flex;
-  flex-direction: column;
+  top: -1px;
+  left: calc(100% - 1px);
+  display: flex;
   align-items: flex-start;
+  font-size: 0;
+  line-height: 1;
   pointer-events: none;
-  z-index: 4;
-  animation: rs-cursor-hover 2.4s ease-in-out infinite;
+  z-index: 5;
   transition: opacity 220ms ease;
 }
 
 .resume-showcase .rs-art-cursor.is-hidden {
   opacity: 0;
+}
+
+.resume-showcase .rs-art-cursor-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transform-origin: top left;
+  animation: rs-cursor-resize-demo 5.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  will-change: transform;
 }
 
 .resume-showcase .rs-art-cursor-svg {
