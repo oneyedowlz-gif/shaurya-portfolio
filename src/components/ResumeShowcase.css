@@ -626,6 +626,33 @@
   letter-spacing: -0.015em;
 }
 
+@keyframes rs-drum-bounce {
+  0% {
+    transform: scale(0.94);
+  }
+  42% {
+    transform: scale(1.04) translateY(-1.5px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+.resume-showcase .rs-skillset li.rs-skill-drum {
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.resume-showcase .rs-skillset li.rs-skill-drum:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(17, 17, 20, 0.28);
+  box-shadow: 0 6px 14px rgba(17, 17, 20, 0.08);
+}
+
+.resume-showcase .rs-skillset li.rs-skill-drum.is-drum-hit {
+  animation: rs-drum-bounce 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .resume-showcase .rs-tools ul.rs-tools-icons {
   display: flex;
   flex-wrap: wrap;

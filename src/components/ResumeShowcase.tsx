@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { hitDrumPiece, primeDrumAudio } from '../utils/drumAudio';
 import { pluckGuitarString, primeGuitarAudio } from '../utils/guitarAudio';
 import { ArtSelectBox } from './ArtSelectBox';
 import { CreativeMacroDeck3D } from './CreativeMacroDeck3D';
@@ -10,19 +11,36 @@ import './ResumeShowcase.css';
 
 type HardwareMode = 'deck' | 'op1';
 
+const SKILL_DRUMS = [
+  { label: 'Motion graphics', drum: 'Kick' },
+  { label: 'AI video', drum: 'Snare' },
+  { label: 'Video editing', drum: 'Closed Hi-Hat' },
+  { label: '3D product modelling', drum: 'Open Hi-Hat' },
+  { label: 'Branding', drum: 'Floor Tom' },
+  { label: 'Logo design', drum: 'Crash Cymbal' },
+] as const;
+
 export function ResumeShowcase() {
   const [synthFocused, setSynthFocused] = useState(false);
   const [hardware, setHardware] = useState<HardwareMode>('deck');
   const [pluckedId, setPluckedId] = useState<string | null>(null);
+  const [drumHitIdx, setDrumHitIdx] = useState<number | null>(null);
 
   useEffect(() => {
     primeGuitarAudio();
+    primeDrumAudio();
   }, []);
 
   const handlePluckTool = (id: string, idx: number) => {
     pluckGuitarString(idx);
     setPluckedId(null);
     window.requestAnimationFrame(() => setPluckedId(id));
+  };
+
+  const handleHitSkillDrum = (idx: number) => {
+    hitDrumPiece(idx);
+    setDrumHitIdx(null);
+    window.requestAnimationFrame(() => setDrumHitIdx(idx));
   };
 
   const toggleHardware = () => {
@@ -269,12 +287,17 @@ export function ResumeShowcase() {
           <section>
             <h2>Skills &amp; abilities</h2>
             <ul>
-              <li>Motion graphics</li>
-              <li>AI video</li>
-              <li>Video editing</li>
-              <li>3D product modelling</li>
-              <li>Branding</li>
-              <li>Logo design</li>
+              {SKILL_DRUMS.map((skill, idx) => (
+                <li
+                  key={skill.label}
+                  onMouseEnter={() => handleHitSkillDrum(idx)}
+                  onPointerDown={() => handleHitSkillDrum(idx)}
+                  className={`rs-skill-drum${drumHitIdx === idx ? ' is-drum-hit' : ''}`}
+                  title={`${skill.label} — hover to play ${skill.drum}`}
+                >
+                  {skill.label}
+                </li>
+              ))}
             </ul>
           </section>
           <section className="rs-tools">
