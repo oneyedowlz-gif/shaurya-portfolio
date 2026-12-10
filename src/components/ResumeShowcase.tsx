@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { AncientHistoryExcavation } from './AncientHistoryExcavation';
 import { ArtSelectBox } from './ArtSelectBox';
 import { CreativeMacroDeck3D } from './CreativeMacroDeck3D';
+import { EmploymentHistoryHeading } from './EmploymentHistoryHeading';
 import { OP1Synthesizer } from './OP1Synthesizer';
 import { SOFTWARE_TOOLS } from './SoftwareIcons';
 import './ResumeShowcase.css';
@@ -187,13 +187,7 @@ export function ResumeShowcase() {
         </section>
 
         <section className="rs-history">
-          <div className="rs-head">
-            <h2 className="rs-history-heading">
-              <span>Employment</span>
-              <AncientHistoryExcavation />
-            </h2>
-            <span className="rs-range">2023 – Present</span>
-          </div>
+          <EmploymentHistoryHeading />
           <div className="rs-grid">
             <article>
               <div>
