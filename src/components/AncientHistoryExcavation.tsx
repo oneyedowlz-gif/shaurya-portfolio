@@ -337,66 +337,58 @@ export function AncientHistoryExcavation() {
       {/* Live 60fps Canvas 2D golden sand dust & airborne motes */}
       <canvas ref={canvasRef} aria-hidden="true" className="rs-excavate-canvas" />
 
-      {/* Brush 03: Crisp Swiss Vector Outline Brush (Black Ink + #273ff5 Cobalt Accent Band) */}
+      {/* Brush 03: Sleek Ultra-Slender Swiss Vector Outline Brush (#111112 Ink + #273ff5 Cobalt Micro-Band) */}
       <span ref={brushRef} aria-hidden="true" className="rs-excavate-brush">
         <svg
-          width="62"
-          height="62"
+          width="50"
+          height="50"
           viewBox="0 0 64 64"
           fill="none"
           shapeRendering="geometricPrecision"
         >
-          <g transform="rotate(-36 18 8)">
-            {/* Flared Bristle Head */}
+          <g transform="rotate(-38 18 8)">
+            {/* Sleek Tapered Bristle Head */}
             <path
-              d="M9.5 9.5Q18 4.2 26.5 9.5L23.6 20.5H12.4L9.5 9.5Z"
+              d="M12.6 8.8Q18 4.4 23.4 8.8L21.1 19.6H14.9L12.6 8.8Z"
               fill="#ffffff"
               stroke="#111112"
-              strokeWidth="1.75"
+              strokeWidth="1.35"
               strokeLinejoin="round"
             />
-            {/* Fine Architectural Bristle Lines */}
+            {/* Hair-Fine Bristle Lines */}
             <path
-              d="M12.2 9.4L14.2 20.2M15.1 8.1L16.1 20.2M18 7.5V20.2M20.9 8.1L19.9 20.2M23.8 9.4L21.8 20.2"
+              d="M15.1 8.4L16.2 19.3M18 7.2V19.3M20.9 8.4L19.8 19.3"
               stroke="#111112"
-              strokeWidth="0.85"
+              strokeWidth="0.7"
               strokeLinecap="round"
             />
 
-            {/* Crisp White Ferrule Sleeve */}
+            {/* Slender Crisp Ferrule Collar */}
             <path
-              d="M12.4 20.5H23.6L23 28.5H13L12.4 20.5Z"
+              d="M14.9 19.6H21.1L20.7 27.2H15.3L14.9 19.6Z"
               fill="#ffffff"
               stroke="#111112"
-              strokeWidth="1.75"
+              strokeWidth="1.35"
               strokeLinejoin="round"
             />
-            {/* Top Ferrule Rim Detail */}
-            <path d="M12.6 22.8H23.4" stroke="#111112" strokeWidth="0.95" />
+            <path d="M15.1 21.6H20.9" stroke="#111112" strokeWidth="0.75" />
 
-            {/* Signature Electric Cobalt-Blue Accent Band (#273ff5) */}
+            {/* Razor-Clean Cobalt-Blue Micro-Band (#273ff5) */}
             <path
-              d="M13 28.5H23L22.5 32.3H13.5L13 28.5Z"
+              d="M15.3 27.2H20.7L20.4 30.2H15.6L15.3 27.2Z"
               fill="#273ff5"
               stroke="#111112"
-              strokeWidth="1.7"
+              strokeWidth="1.25"
               strokeLinejoin="round"
             />
 
-            {/* Sculpted Swiss Outline Handle */}
+            {/* Long Ultra-Sleek Tapered Architectural Handle */}
             <path
-              d="M13.5 32.3C13.3 35.6 15.1 37.9 15.1 41.2C15.1 45.4 15.9 52.8 16.5 58.2C16.7 60 19.3 60 19.5 58.2C20.1 52.8 20.9 45.4 20.9 41.2C20.9 37.9 22.7 35.6 22.5 32.3H13.5Z"
+              d="M15.6 30.2C15.5 33.4 16.4 36.4 16.5 40.5C16.7 46.2 17 52.8 17.3 58.6C17.4 59.8 18.6 59.8 18.7 58.6C19 52.8 19.3 46.2 19.5 40.5C19.6 36.4 20.5 33.4 20.4 30.2H15.6Z"
               fill="#ffffff"
               stroke="#111112"
-              strokeWidth="1.75"
+              strokeWidth="1.35"
               strokeLinejoin="round"
-            />
-            {/* Delicate Inner Handle Contour Spine */}
-            <path
-              d="M15.9 35.2C16.5 37.8 16.9 40.3 17 43.2C17.1 47.4 17.5 52.4 17.9 56.2"
-              stroke="rgba(17, 17, 18, 0.42)"
-              strokeWidth="0.85"
-              strokeLinecap="round"
             />
           </g>
         </svg>
