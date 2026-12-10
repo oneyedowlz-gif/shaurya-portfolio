@@ -130,19 +130,29 @@
   margin-bottom: 0.14em;
 }
 
-.resume-showcase .rs-art-select {
+.resume-showcase .rs-art-anchor {
   position: relative;
   display: inline-block;
   padding: 0.07em 0.17em 0.08em 0.1em;
-  border: 1.5px solid var(--blue);
-  background: rgba(39, 63, 245, 0.028);
-  transform-origin: left bottom;
   user-select: none;
   vertical-align: top;
 }
 
-.resume-showcase .rs-art-select.is-hovered,
-.resume-showcase .rs-art-select.is-dragging {
+/* Real-geometry selection frame: expands right & upward with crisp 1.5px border, 14px grid & 9x9 handles (zero distortion!) */
+.resume-showcase .rs-art-frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: 1.5px solid var(--blue);
+  background: rgba(39, 63, 245, 0.028);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.resume-showcase .rs-art-anchor.is-hovered .rs-art-frame,
+.resume-showcase .rs-art-anchor.is-dragging .rs-art-frame {
   background: rgba(39, 63, 245, 0.048);
   box-shadow: 0 0 0 1px rgba(39, 63, 245, 0.12);
 }
@@ -163,6 +173,8 @@
   display: inline-block;
   z-index: 1;
   line-height: 0.84;
+  transform-origin: left bottom;
+  will-change: transform;
 }
 
 .resume-showcase .rs-select-handle {
@@ -172,8 +184,9 @@
   background: #ffffff;
   border: 1.5px solid var(--blue);
   box-shadow: 0 1px 3px rgba(39, 63, 245, 0.18);
-  z-index: 3;
-  transition: background-color 140ms ease, transform 140ms ease;
+  pointer-events: auto;
+  z-index: 4;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
 }
 
 .resume-showcase .rs-select-handle:hover,
@@ -222,10 +235,24 @@
   transform: translate(-50%, -50%);
 }
 
+.resume-showcase .rs-handle-ripple {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--blue);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+  transform: translate(50%, -50%) scale(0.5);
+}
+
 .resume-showcase .rs-art-dims {
   position: absolute;
   top: -24px;
-  right: 0;
+  left: 0;
   padding: 2px 6px;
   border-radius: 3px;
   background: var(--blue);
@@ -235,95 +262,9 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(3px);
-  transition: opacity 180ms ease, transform 180ms ease;
-  z-index: 4;
-}
-
-.resume-showcase .rs-art-dims.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Living Auto-Resize Choreography: Cursor grabs top-right handle and smoothly drags diagonally */
-@keyframes rs-box-resize-demo {
-  0%,
-  18% {
-    transform: scale(1, 1);
-  }
-  23% {
-    transform: scale(1, 1);
-  }
-  46% {
-    transform: scale(1.18, 1.11);
-  }
-  53% {
-    transform: scale(1.18, 1.11);
-  }
-  70% {
-    transform: scale(0.92, 0.94);
-  }
-  84%,
-  100% {
-    transform: scale(1, 1);
-  }
-}
-
-/* Counter-scale + glide keeps cursor arrow & Drag pill 100% razor-sharp while pulling from the top-right corner */
-@keyframes rs-cursor-resize-demo {
-  0%,
-  5% {
-    transform: translate3d(18px, -8px, 0) scale(1, 1);
-  }
-  18% {
-    transform: translate3d(0px, 0px, 0) scale(1, 1);
-  }
-  22% {
-    transform: translate3d(0px, 0px, 0) scale(0.88, 0.88);
-  }
-  46% {
-    transform: translate3d(0px, 0px, 0) scale(0.847, 0.901);
-  }
-  53% {
-    transform: translate3d(0px, 0px, 0) scale(0.847, 0.901);
-  }
-  70% {
-    transform: translate3d(0px, 0px, 0) scale(1.087, 1.064);
-  }
-  84% {
-    transform: translate3d(0px, 0px, 0) scale(1, 1);
-  }
-  95%,
-  100% {
-    transform: translate3d(18px, -8px, 0) scale(1, 1);
-  }
-}
-
-@keyframes rs-handle-grab-demo {
-  0%,
-  18% {
-    background-color: #ffffff;
-    box-shadow: 0 1px 3px rgba(39, 63, 245, 0.18);
-  }
-  22%,
-  83% {
-    background-color: var(--blue);
-    box-shadow: 0 0 0 3px rgba(39, 63, 245, 0.22);
-  }
-  88%,
-  100% {
-    background-color: #ffffff;
-    box-shadow: 0 1px 3px rgba(39, 63, 245, 0.18);
-  }
-}
-
-.resume-showcase .rs-art-select.is-demo {
-  animation: rs-box-resize-demo 5.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-  will-change: transform;
-}
-
-.resume-showcase .rs-art-select.is-demo .rs-handle-ne {
-  animation: rs-handle-grab-demo 5.4s ease-in-out infinite;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 160ms ease, transform 160ms ease;
+  z-index: 5;
 }
 
 .resume-showcase .rs-art-cursor {
@@ -335,7 +276,7 @@
   font-size: 0;
   line-height: 1;
   pointer-events: none;
-  z-index: 5;
+  z-index: 6;
   transition: opacity 220ms ease;
 }
 
@@ -348,7 +289,6 @@
   flex-direction: column;
   align-items: flex-start;
   transform-origin: top left;
-  animation: rs-cursor-resize-demo 5.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
   will-change: transform;
 }
 
