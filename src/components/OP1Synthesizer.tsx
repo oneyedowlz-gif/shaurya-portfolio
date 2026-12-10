@@ -503,7 +503,7 @@ export function OP1Synthesizer({ focused, onToggleFocus }: OP1SynthesizerProps) 
           className="relative select-none will-change-transform"
           style={{
             transformStyle: 'preserve-3d',
-            opacity: focused ? 1 : 0.44,
+            opacity: focused ? 1 : 0.18,
             transition: 'opacity 550ms ease',
             width: 'min(94vw, 980px)',
           }}

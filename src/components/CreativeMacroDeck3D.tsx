@@ -999,7 +999,7 @@ export function CreativeMacroDeck3D({ focused, onToggleFocus }: CreativeMacroDec
       className={`absolute inset-0 flex select-none items-center justify-center overflow-hidden transition-[opacity,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         focused
           ? 'z-20 pointer-events-auto bg-[#f4f5f7]/84'
-          : 'z-0 pointer-events-none opacity-[0.42]'
+          : 'z-0 pointer-events-none opacity-[0.18]'
       }`}
     >
       {/* Ambient accent studio glow behind deck (pure soft radial-gradient, zero expensive GPU blur filter) */}
@@ -1008,7 +1008,7 @@ export function CreativeMacroDeck3D({ focused, onToggleFocus }: CreativeMacroDec
         className="pointer-events-none absolute h-[640px] w-[920px] rounded-full transition-opacity duration-500"
         style={{
           background: `radial-gradient(ellipse at center, ${selectedModel.ledGlow.replace('0.92', '0.16').replace('0.95', '0.18').replace('0.88', '0.14')} 0%, rgba(148,163,184,0.08) 42%, transparent 70%)`,
-          opacity: focused ? 1 : 0.4,
+          opacity: focused ? 1 : 0.22,
         }}
       />
 
