@@ -996,19 +996,28 @@ export function CreativeMacroDeck3D({ focused, onToggleFocus }: CreativeMacroDec
           onToggleFocus();
         }
       }}
-      className={`absolute inset-0 flex select-none items-center justify-center overflow-hidden transition-[opacity,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`absolute inset-0 flex select-none items-center justify-center overflow-hidden transition-[opacity,background-color,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         focused
           ? 'z-20 pointer-events-auto bg-[#f4f5f7]/84'
-          : 'z-0 pointer-events-none opacity-[0.18]'
+          : 'z-0 pointer-events-none opacity-[0.22]'
       }`}
+      style={
+        focused
+          ? undefined
+          : {
+              filter: 'brightness(0.52) contrast(1.32) saturate(0.35)',
+            }
+      }
     >
-      {/* Ambient accent studio glow behind deck (pure soft radial-gradient, zero expensive GPU blur filter) */}
+      {/* Ambient studio shadow behind deck (vivid accent when focused, sleek dark black shade when in background) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute h-[640px] w-[920px] rounded-full transition-opacity duration-500"
         style={{
-          background: `radial-gradient(ellipse at center, ${selectedModel.ledGlow.replace('0.92', '0.16').replace('0.95', '0.18').replace('0.88', '0.14')} 0%, rgba(148,163,184,0.08) 42%, transparent 70%)`,
-          opacity: focused ? 1 : 0.22,
+          background: focused
+            ? `radial-gradient(ellipse at center, ${selectedModel.ledGlow.replace('0.92', '0.16').replace('0.95', '0.18').replace('0.88', '0.14')} 0%, rgba(148,163,184,0.08) 42%, transparent 70%)`
+            : 'radial-gradient(ellipse at center, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.12) 45%, transparent 72%)',
+          opacity: focused ? 1 : 0.72,
         }}
       />
 
@@ -1039,7 +1048,7 @@ export function CreativeMacroDeck3D({ focused, onToggleFocus }: CreativeMacroDec
             style={{
               transform: 'translateZ(-30px) translateY(38px)',
               background:
-                'radial-gradient(ellipse at 50% 50%, rgba(15,23,42,0.34) 0%, rgba(15,23,42,0.16) 44%, rgba(15,23,42,0.04) 64%, transparent 76%)',
+                'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.24) 46%, rgba(0,0,0,0.06) 66%, transparent 78%)',
             }}
           />
 
