@@ -12,8 +12,9 @@ import { BreakfastClubBentoModal } from './BreakfastClubBentoModal';
 import type { LightboxImage } from './Lightbox';
 import { OpheliaBentoModal } from './OpheliaBentoCard';
 import { PaintPourBentoModal } from './PaintPourBentoModal';
+import { PlantShalaBentoModal } from './PlantShalaBentoModal';
 
-type BentoBrandKey = 'ophelia' | 'breakfast-club' | 'paint-pour' | 'bomber-head';
+type BentoBrandKey = 'ophelia' | 'breakfast-club' | 'paint-pour' | 'plant-shala' | 'bomber-head';
 
 interface LogosCreativeShowcaseProps {
   logos: GraphicItem[];
@@ -253,6 +254,10 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
         openBentoNow('paint-pour');
         return;
       }
+      if (item.id === 'logo-plant-shack') {
+        openBentoNow('plant-shala');
+        return;
+      }
       if (item.id === 'logo-bomber-head') {
         openBentoNow('bomber-head');
         return;
@@ -459,9 +464,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                 ? 'breakfast-club'
                 : item.id === 'logo-paint-pour'
                   ? 'paint-pour'
-                  : item.id === 'logo-bomber-head'
-                    ? 'bomber-head'
-                    : null;
+                  : item.id === 'logo-plant-shack'
+                    ? 'plant-shala'
+                    : item.id === 'logo-bomber-head'
+                      ? 'bomber-head'
+                      : null;
           const isSideHovered = !isCenter && hoveredSideIdx === idx;
 
           const sign = offset === 0 ? 0 : Math.sign(offset);
@@ -537,9 +544,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                         ? 'border-[#0e3b26]/22 bg-[#f7f3ea]/96 shadow-[0_8px_22px_rgba(14,59,38,0.12)] hover:border-[#0e3b26]/55 hover:shadow-[0_12px_28px_rgba(14,59,38,0.2)]'
                         : bentoKey === 'paint-pour'
                           ? 'border-[#5a2a3c]/22 bg-[#faf4ee]/96 shadow-[0_8px_22px_rgba(90,42,60,0.12)] hover:border-[#5a2a3c]/55 hover:shadow-[0_12px_28px_rgba(90,42,60,0.2)]'
-                          : bentoKey === 'bomber-head'
-                            ? 'border-[#ff5a1f]/35 bg-[#f5f5f2]/96 shadow-[0_8px_22px_rgba(255,90,31,0.15)] hover:border-[#ff5a1f]/75 hover:shadow-[0_12px_28px_rgba(255,90,31,0.25)]'
-                            : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)] hover:border-[#4a253b]/55 hover:shadow-[0_12px_28px_rgba(74,37,59,0.2)]'
+                          : bentoKey === 'plant-shala'
+                            ? 'border-[#2e6c3c]/26 bg-[#f7f3e8]/96 shadow-[0_8px_22px_rgba(46,108,60,0.14)] hover:border-[#2e6c3c]/60 hover:shadow-[0_12px_28px_rgba(46,108,60,0.22)]'
+                            : bentoKey === 'bomber-head'
+                              ? 'border-[#ff5a1f]/35 bg-[#f5f5f2]/96 shadow-[0_8px_22px_rgba(255,90,31,0.15)] hover:border-[#ff5a1f]/75 hover:shadow-[0_12px_28px_rgba(255,90,31,0.25)]'
+                              : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)] hover:border-[#4a253b]/55 hover:shadow-[0_12px_28px_rgba(74,37,59,0.2)]'
                     }`}
                   >
                     <span
@@ -549,9 +558,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? 'text-[#edb536]'
                           : bentoKey === 'paint-pour'
                             ? 'text-[#a86c84]'
-                            : bentoKey === 'bomber-head'
-                              ? 'text-[#ff5a1f]'
-                              : 'text-[#c89d66]'
+                            : bentoKey === 'plant-shala'
+                              ? 'text-[#6bc34a]'
+                              : bentoKey === 'bomber-head'
+                                ? 'text-[#ff5a1f]'
+                                : 'text-[#c89d66]'
                       }`}
                     >
                       &#10022;
@@ -562,9 +573,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? 'text-[#0e3b26]'
                           : bentoKey === 'paint-pour'
                             ? 'text-[#5a2a3c]'
-                            : bentoKey === 'bomber-head'
-                              ? 'text-[#0c0c0c]'
-                              : 'text-[#2d1424]'
+                            : bentoKey === 'plant-shala'
+                              ? 'text-[#2e6c3c]'
+                              : bentoKey === 'bomber-head'
+                                ? 'text-[#0c0c0c]'
+                                : 'text-[#2d1424]'
                       }`}
                       style={{
                         fontFamily: "'Pinyon Script', Georgia, 'Times New Roman', serif",
@@ -579,9 +592,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? 'text-[#edb536]'
                           : bentoKey === 'paint-pour'
                             ? 'text-[#a86c84]'
-                            : bentoKey === 'bomber-head'
-                              ? 'text-[#ff5a1f]'
-                              : 'text-[#c89d66]'
+                            : bentoKey === 'plant-shala'
+                              ? 'text-[#6bc34a]'
+                              : bentoKey === 'bomber-head'
+                                ? 'text-[#ff5a1f]'
+                                : 'text-[#c89d66]'
                       }`}
                     >
                       &#10022;
@@ -604,9 +619,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? '#0e3b26'
                           : bentoKey === 'paint-pour'
                             ? '#5a2a3c'
-                            : bentoKey === 'bomber-head'
-                              ? '#0c0c0c'
-                              : '#3b1b2f'
+                            : bentoKey === 'plant-shala'
+                              ? '#2e6c3c'
+                              : bentoKey === 'bomber-head'
+                                ? '#0c0c0c'
+                                : '#3b1b2f'
                       }
                       strokeWidth="1.9"
                       strokeLinecap="round"
@@ -619,9 +636,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? '#0e3b26'
                           : bentoKey === 'paint-pour'
                             ? '#5a2a3c'
-                            : bentoKey === 'bomber-head'
-                              ? '#0c0c0c'
-                              : '#3b1b2f'
+                            : bentoKey === 'plant-shala'
+                              ? '#2e6c3c'
+                              : bentoKey === 'bomber-head'
+                                ? '#0c0c0c'
+                                : '#3b1b2f'
                       }
                       strokeWidth="1.9"
                       strokeLinecap="round"
@@ -634,9 +653,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? '#edb536'
                           : bentoKey === 'paint-pour'
                             ? '#a86c84'
-                            : bentoKey === 'bomber-head'
-                              ? '#ff5a1f'
-                              : '#c89d66'
+                            : bentoKey === 'plant-shala'
+                              ? '#6bc34a'
+                              : bentoKey === 'bomber-head'
+                                ? '#ff5a1f'
+                                : '#c89d66'
                       }
                     />
                   </svg>
@@ -694,7 +715,7 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                   />
                 )}
 
-                {/* Top-Right Brand Bento Pill (when Ophelia, Breakfast Club, Paint & Pour, or Bomber Head is centered) */}
+                {/* Top-Right Brand Bento Pill (when Ophelia, Breakfast Club, Paint & Pour, Plant Shala, or Bomber Head is centered) */}
                 {isCenter && bentoKey && (
                   <span
                     className={`absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium shadow-sm backdrop-blur-sm ${
@@ -702,9 +723,11 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                         ? 'border-[#ffd04f]/65 bg-[#0e3b26]/90 text-[#fff3cc]'
                         : bentoKey === 'paint-pour'
                           ? 'border-[#e8cba8]/65 bg-[#5a2a3c]/90 text-[#faf4ee]'
-                          : bentoKey === 'bomber-head'
-                            ? 'border-[#ff5a1f]/75 bg-[#0c0c0c]/92 text-[#ff8659]'
-                            : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
+                          : bentoKey === 'plant-shala'
+                            ? 'border-[#6bc34a]/75 bg-[#1e4b28]/92 text-[#f7f3e8]'
+                            : bentoKey === 'bomber-head'
+                              ? 'border-[#ff5a1f]/75 bg-[#0c0c0c]/92 text-[#ff8659]'
+                              : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
                     }`}
                   >
                     <span aria-hidden="true">&#10022;</span>
@@ -825,6 +848,14 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
         onClose={closeBento}
         onBoardEnter={() => {}}
         onBoardLeave={() => {}}
+        onPreviewImage={onPreviewImage}
+      />
+
+      {/* Choreographed 9-Tile The Plant Shala Brand Bento Modal */}
+      <PlantShalaBentoModal
+        open={activeBento === 'plant-shala'}
+        closing={bentoClosing}
+        onClose={closeBento}
         onPreviewImage={onPreviewImage}
       />
 
