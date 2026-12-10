@@ -9,11 +9,20 @@ import { SOFTWARE_TOOLS } from './SoftwareIcons';
 import './ResumeShowcase.css';
 
 type HardwareMode = 'deck' | 'op1';
+type LightPalette = 1 | 2 | 3 | 4;
+
+const LIGHT_PALETTES: { id: LightPalette; num: string; label: string; dot: string }[] = [
+  { id: 1, num: '01', label: 'Brand Cobalt', dot: '#273ff5' },
+  { id: 2, num: '02', label: 'Warm Studio Gold', dot: '#e8a848' },
+  { id: 3, num: '03', label: 'Ice Silver', dot: '#94a3b8' },
+  { id: 4, num: '04', label: 'Pearl Shadow', dot: '#27272a' },
+];
 
 export function ResumeShowcase() {
   const [synthFocused, setSynthFocused] = useState(false);
   const [hardware, setHardware] = useState<HardwareMode>('deck');
   const [pluckedId, setPluckedId] = useState<string | null>(null);
+  const [lightPalette, setLightPalette] = useState<LightPalette>(1);
 
   useEffect(() => {
     primeGuitarAudio();
@@ -32,7 +41,7 @@ export function ResumeShowcase() {
   return (
     <section
       id="about"
-      className="resume-showcase relative min-h-[760px] scroll-mt-0 overflow-hidden border-t border-black/10 pt-20 pb-16 sm:pt-24 sm:pb-20"
+      className={`resume-showcase rs-light-${lightPalette} relative min-h-[760px] scroll-mt-0 overflow-hidden border-t border-black/10 pt-20 pb-16 sm:pt-24 sm:pb-20`}
     >
       {/* Active 3D Hardware Model (15-Key AI & Creative Macro Deck <-> OP-1 Field Synth) */}
       {hardware === 'deck' ? (
@@ -165,6 +174,40 @@ export function ResumeShowcase() {
         }`}
       >
         <div className="rs-header">
+          <div
+            role="tablist"
+            aria-label="Preview card light color"
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-black/10 bg-white/90 p-1 shadow-[0_4px_14px_rgba(0,0,0,0.05)] backdrop-blur-md"
+          >
+            <span className="px-2 font-mono text-[10px] tracking-[0.12em] text-black/45 uppercase">
+              Lights
+            </span>
+            {LIGHT_PALETTES.map((pal) => {
+              const active = lightPalette === pal.id;
+              return (
+                <button
+                  key={pal.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setLightPalette(pal.id)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium tracking-tight transition-all duration-200 ${
+                    active
+                      ? 'bg-[#111112] text-white shadow-sm'
+                      : 'text-black/65 hover:bg-black/6 hover:text-black'
+                  }`}
+                >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ background: pal.dot }}
+                    aria-hidden="true"
+                  />
+                  <span className="font-mono text-[10px] opacity-70">{pal.num}</span>
+                  <span>{pal.label}</span>
+                </button>
+              );
+            })}
+          </div>
           <p className="rs-availability">Available for freelance and full-time work</p>
         </div>
 
