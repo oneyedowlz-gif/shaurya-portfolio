@@ -150,6 +150,29 @@ export function ArtSelectBox({ children }: ArtSelectBoxProps) {
         >
           {liveW} × {liveH}
         </span>
+
+        {/* Floating Hovering Designer Mouse Cursor Icon pointing at top-right handle */}
+        <span
+          aria-hidden="true"
+          className={`rs-art-cursor${isHovered || isDragging ? ' is-hidden' : ''}`}
+        >
+          <svg
+            width="18"
+            height="20"
+            viewBox="0 0 18 20"
+            fill="none"
+            className="rs-art-cursor-svg"
+          >
+            <path
+              d="M2.2 1.8L15.6 8.9L9.4 10.7L6.7 16.9L2.2 1.8Z"
+              fill="#273ff5"
+              stroke="#ffffff"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="rs-art-cursor-tag">Drag</span>
+        </span>
       </span>
     </span>
   );

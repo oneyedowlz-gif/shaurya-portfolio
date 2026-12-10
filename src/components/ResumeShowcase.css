@@ -245,6 +245,51 @@
   transform: translateY(0);
 }
 
+/* Floating Figma-style Hovering Mouse Cursor Hint on the "Art" Selection Box */
+@keyframes rs-cursor-hover {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(5px, 5px, 0);
+  }
+}
+
+.resume-showcase .rs-art-cursor {
+  position: absolute;
+  top: 2px;
+  left: calc(100% + 5px);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 4;
+  animation: rs-cursor-hover 2.4s ease-in-out infinite;
+  transition: opacity 220ms ease;
+}
+
+.resume-showcase .rs-art-cursor.is-hidden {
+  opacity: 0;
+}
+
+.resume-showcase .rs-art-cursor-svg {
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(39, 63, 245, 0.28));
+}
+
+.resume-showcase .rs-art-cursor-tag {
+  margin-top: -2px;
+  margin-left: 11px;
+  padding: 2px 6px;
+  border-radius: 3px 6px 6px 6px;
+  background: var(--blue);
+  color: #ffffff;
+  font: 500 9.5px/1.15 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 8px rgba(39, 63, 245, 0.26);
+}
+
 .resume-showcase h1 i {
   display: inline-block;
   background: var(--blue);
