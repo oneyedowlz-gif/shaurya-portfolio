@@ -386,13 +386,7 @@
   letter-spacing: -0.052em;
 }
 
-/* Employment History Heading — 4 Live Preview Options */
-.resume-showcase .rs-head-history {
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
+/* Employment History — Ancient Greek Glyph -> Modern "history" Decipher */
 .resume-showcase .rs-history-heading {
   display: inline-flex;
   align-items: baseline;
@@ -400,57 +394,10 @@
   gap: 0.3em;
 }
 
-.resume-showcase .rs-history-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.85rem;
-  flex-wrap: wrap;
-}
-
-.resume-showcase .rs-hist-switcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 999px;
-  border: 1px solid rgba(17, 17, 18, 0.12);
-  background: rgba(255, 255, 255, 0.92);
-}
-
-.resume-showcase .rs-hist-switch-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(17, 17, 18, 0.55);
-  font: 500 11px/1.2 "SFMono-Regular", Consolas, monospace;
-  cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease;
-}
-
-.resume-showcase .rs-hist-switch-btn:hover {
-  color: #111112;
-}
-
-.resume-showcase .rs-hist-switch-btn.is-active {
-  background: #111112;
-  color: #ffffff;
-}
-
-.resume-showcase .rs-hist-switch-name {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  letter-spacing: 0;
-}
-
-/* Option 1: Ancient Greek Glyph -> Modern "history" Decipher */
 .resume-showcase .rs-hist-glyph-wrap {
   position: relative;
   display: inline-flex;
   align-items: baseline;
-  gap: 0.42rem;
   cursor: pointer;
 }
 
@@ -480,88 +427,6 @@
 
 .resume-showcase .rs-hist-char.is-active {
   color: var(--blue);
-}
-
-.resume-showcase .rs-hist-glyph-sub {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
-  color: rgba(158, 119, 62, 0.65);
-  vertical-align: middle;
-  transform: translateY(-2px);
-}
-
-/* Option 2: Minimal Architectural Roman Sundial / Astrolabe */
-.resume-showcase .rs-hist-sundial-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.resume-showcase .rs-hist-sundial-word {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.2em;
-  font-weight: 600;
-  line-height: 0.95;
-  color: #111112;
-}
-
-.resume-showcase .rs-hist-sundial-dial {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transform: translateY(2px);
-}
-
-@keyframes rs-astrolabe-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.resume-showcase .rs-astrolabe-outer {
-  transform-origin: 18px 18px;
-  animation: rs-astrolabe-spin 28s linear infinite;
-}
-
-/* Option 3: Unboxed 3D Chiseled Greco-Roman Marble "HISTORY" */
-.resume-showcase .rs-hist-marble-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  padding-bottom: 3px;
-}
-
-.resume-showcase .rs-hist-marble-word {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.92em;
-  font-weight: 700;
-  letter-spacing: 0.11em;
-  line-height: 1;
-  background: linear-gradient(175deg, #3c3832 0%, #7d7569 48%, #2e2a25 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9)) drop-shadow(0 2px 3px rgba(60, 50, 35, 0.16));
-}
-
-.resume-showcase .rs-hist-marble-crack {
-  position: absolute;
-  top: -2px;
-  right: 18%;
-  pointer-events: none;
-}
-
-.resume-showcase .rs-hist-marble-rule {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent 0%, rgba(168, 132, 76, 0.65) 20%, rgba(168, 132, 76, 0.65) 80%, transparent 100%);
 }
 
 .resume-showcase .rs-grid {
