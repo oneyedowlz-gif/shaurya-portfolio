@@ -10,6 +10,7 @@ import type { VideoItem } from '../data/portfolio';
 
 interface VideoCinemaDeckProps {
   videos: VideoItem[];
+  variant: 'vertical' | 'widescreen';
   activeIndex: number;
   onActiveIndexChange: (nextIndex: number) => void;
   ratios: Record<string, number>;
@@ -19,47 +20,40 @@ interface VideoCinemaDeckProps {
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** Computes crisp card dimensions matching each video's real aspect ratio (zero cropping!) */
-function getCardSize(ratio: number | undefined, isCenter: boolean, compact: boolean) {
-  // Default to 9:16 portrait until metadata reports exact ratio
-  const r = ratio && Number.isFinite(ratio) && ratio > 0.25 && ratio < 3.5 ? ratio : 9 / 16;
+/** Computes crisp, uniform card dimensions tailored to either the Vertical (9:16) or Widescreen (16:9) deck */
+function getCardSize(
+  variant: 'vertical' | 'widescreen',
+  ratio: number | undefined,
+  isCenter: boolean,
+  compact: boolean,
+) {
+  if (variant === 'widescreen') {
+    const r = ratio && Number.isFinite(ratio) && ratio > 1.15 && ratio < 2.6 ? ratio : 16 / 9;
+    if (isCenter) {
+      const w = compact ? 316 : 564;
+      const h = Math.round(w / r);
+      return { width: w, height: h };
+    }
+    const w = compact ? 236 : 408;
+    const h = Math.round(w / r);
+    return { width: w, height: h };
+  }
 
+  // Vertical 9:16 Reel Deck
+  const r = ratio && Number.isFinite(ratio) && ratio > 0.35 && ratio <= 1.15 ? ratio : 9 / 16;
   if (isCenter) {
-    const maxH = compact ? 375 : 464;
-    const maxW = compact ? 310 : 580;
-    const minW = compact ? 215 : 254;
-    let h = maxH;
-    let w = h * r;
-    if (w > maxW) {
-      w = maxW;
-      h = w / r;
-    }
-    if (w < minW) {
-      w = minW;
-      h = Math.min(maxH, w / r);
-    }
-    return { width: Math.round(w), height: Math.round(h), isLandscape: r > 1.15 };
+    const maxH = compact ? 380 : 472;
+    const w = Math.max(compact ? 214 : 264, Math.min(compact ? 260 : 340, Math.round(maxH * r)));
+    return { width: w, height: maxH };
   }
-
-  // Fanned side cards: cleanly scaled to their true aspect ratio so titles/graphics never crop!
-  const maxH = compact ? 310 : 410;
-  const maxW = compact ? 235 : 340;
-  const minW = compact ? 185 : 226;
-  let h = maxH;
-  let w = h * r;
-  if (w > maxW) {
-    w = maxW;
-    h = w / r;
-  }
-  if (w < minW) {
-    w = minW;
-    h = Math.min(maxH, w / r);
-  }
-  return { width: Math.round(w), height: Math.round(h), isLandscape: r > 1.15 };
+  const maxH = compact ? 356 : 440;
+  const w = Math.max(compact ? 198 : 244, Math.min(compact ? 240 : 310, Math.round(maxH * r)));
+  return { width: w, height: maxH };
 }
 
 export function VideoCinemaDeck({
   videos,
+  variant,
   activeIndex,
   onActiveIndexChange,
   ratios,
@@ -248,24 +242,45 @@ export function VideoCinemaDeck({
 
   if (total === 0) return null;
 
-  // Responsive fan spread automatically opens wider when a landscape 16:9 video is centered!
+  // Responsive fan spread tailored cleanly to Vertical (9:16) vs Widescreen (16:9) decks
   const isCompact = stageWidth < 640;
   const isMedium = stageWidth >= 640 && stageWidth < 960;
-  const activeSize = getCardSize(activeVideo ? ratios[activeVideo.id] : undefined, true, isCompact);
-  const extraCenterHalf = Math.max(0, (activeSize.width - (isCompact ? 225 : 270)) * 0.56);
+  const isWide = variant === 'widescreen';
 
-  const spread1 = (isCompact ? 165 : isMedium ? 235 : 282) + extraCenterHalf;
-  const spread2 = (isCompact ? 275 : isMedium ? 405 : 498) + extraCenterHalf * 0.85;
+  const spread1 = isWide
+    ? isCompact
+      ? 195
+      : isMedium
+        ? 275
+        : 356
+    : isCompact
+      ? 162
+      : isMedium
+        ? 230
+        : 278;
+  const spread2 = isWide
+    ? isCompact
+      ? 315
+      : isMedium
+        ? 445
+        : 558
+    : isCompact
+      ? 270
+      : isMedium
+        ? 398
+        : 492;
   const fractionalDrag = dragDeltaPx / 210;
 
   return (
-    <div className="relative mt-6 select-none sm:mt-8">
-      {/* 3D Perspective Fanned Glass Reels Stage (adaptive to each video's real aspect ratio!) */}
+    <div className="relative mt-4 select-none sm:mt-6">
+      {/* 3D Perspective Fanned Glass Reels Stage */}
       <div
         ref={stageRef}
         tabIndex={0}
         role="region"
-        aria-label="3D Perspective Cinema Deck"
+        aria-label={
+          isWide ? '3D Widescreen Films Cinema Deck' : '3D Vertical Reels Cinema Deck'
+        }
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
@@ -276,7 +291,11 @@ export function VideoCinemaDeck({
         }}
         onWheel={handleWheel}
         onKeyDown={handleKeyDown}
-        className="relative mx-auto flex h-[455px] w-full max-w-[1240px] cursor-grab items-center justify-center overflow-visible focus:outline-none active:cursor-grabbing sm:h-[520px] md:h-[548px]"
+        className={`relative mx-auto flex w-full max-w-[1240px] cursor-grab items-center justify-center overflow-visible focus:outline-none active:cursor-grabbing ${
+          isWide
+            ? 'h-[260px] sm:h-[368px] md:h-[396px]'
+            : 'h-[455px] sm:h-[520px] md:h-[548px]'
+        }`}
         style={{ perspective: '1450px' }}
       >
         {videos.map((video, idx) => {
@@ -292,7 +311,7 @@ export function VideoCinemaDeck({
           const sign = offset === 0 ? 0 : Math.sign(offset);
           const isCenter = rawOffset === 0;
           const isSideHovered = !isCenter && hoveredSideIdx === idx;
-          const cardSize = getCardSize(ratios[video.id], isCenter, isCompact);
+          const cardSize = getCardSize(variant, ratios[video.id], isCenter, isCompact);
 
           let translateX = 0;
           if (abs <= 1) {

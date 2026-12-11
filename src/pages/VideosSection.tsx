@@ -178,9 +178,11 @@ function NativeRatioVideoCard({
 }
 
 export function VideosSection() {
-  const deckContainerRef = useRef<HTMLDivElement | null>(null);
+  const verticalDeckRef = useRef<HTMLDivElement | null>(null);
+  const widescreenDeckRef = useRef<HTMLDivElement | null>(null);
   const [filter, setFilter] = useState<VideoFilter>('All');
-  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [verticalActiveIdx, setVerticalActiveIdx] = useState<number>(0);
+  const [widescreenActiveIdx, setWidescreenActiveIdx] = useState<number>(0);
   const [ratios, setRatios] = useState<Record<string, number>>(INITIAL_VIDEO_RATIOS);
   const [cinemaVideo, setCinemaVideo] = useState<VideoItem | null>(null);
 
@@ -189,24 +191,26 @@ export function VideosSection() {
     [filter],
   );
 
-  // Split visible videos cleanly into 2 balanced format sections: Vertical Reels (9:16) & Widescreen Films (16:9)
+  // Split visible videos cleanly into 2 completely independent format sections:
+  // 01 · Vertical Reels (9:16) & 02 · Widescreen Films (16:9)
   const { verticalVideos, widescreenVideos } = useMemo(() => {
-    const vertical: { video: VideoItem; visibleIdx: number }[] = [];
-    const widescreen: { video: VideoItem; visibleIdx: number }[] = [];
-    visibleVideos.forEach((video, visibleIdx) => {
+    const vertical: VideoItem[] = [];
+    const widescreen: VideoItem[] = [];
+    visibleVideos.forEach((video) => {
       const r = ratios[video.id] ?? 9 / 16;
       if (r > 1.15) {
-        widescreen.push({ video, visibleIdx });
+        widescreen.push(video);
       } else {
-        vertical.push({ video, visibleIdx });
+        vertical.push(video);
       }
     });
     return { verticalVideos: vertical, widescreenVideos: widescreen };
   }, [visibleVideos, ratios]);
 
-  // Reset active deck index cleanly whenever filter changes
+  // Reset both deck indices cleanly whenever category filter changes
   useEffect(() => {
-    setActiveIndex(0);
+    setVerticalActiveIdx(0);
+    setWidescreenActiveIdx(0);
   }, [filter]);
 
   const handleMeasureRatio = useCallback((id: string, ratio: number) => {
@@ -216,9 +220,14 @@ export function VideosSection() {
     });
   }, []);
 
-  const handleSpotlightInDeck = useCallback((idx: number) => {
-    setActiveIndex(idx);
-    deckContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const handleSpotlightVertical = useCallback((idx: number) => {
+    setVerticalActiveIdx(idx);
+    verticalDeckRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, []);
+
+  const handleSpotlightWidescreen = useCallback((idx: number) => {
+    setWidescreenActiveIdx(idx);
+    widescreenDeckRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, []);
 
   useEffect(() => {
@@ -307,94 +316,115 @@ export function VideosSection() {
         </div>
       </div>
 
-      {/* Top Interactive 3D Perspective Cinema Deck (Adaptive Ratio Fanned Reels) */}
-      <div ref={deckContainerRef} className="mx-auto max-w-[1280px] px-4 sm:px-6">
-        <VideoCinemaDeck
-          videos={visibleVideos}
-          activeIndex={activeIndex}
-          onActiveIndexChange={setActiveIndex}
-          ratios={ratios}
-          onMeasureRatio={handleMeasureRatio}
-          onOpenCinema={setCinemaVideo}
-        />
-      </div>
-
-      {/* Down Sections: Split Cleanly into 2 Dedicated Format Galleries (01 Vertical Reels · 02 Widescreen Films) */}
-      <div className="mx-auto mt-16 max-w-6xl space-y-16 border-t border-black/10 px-5 pt-12 sm:mt-20 sm:px-8 sm:pt-14 md:px-10">
-        {/* SECTION 01: Vertical Reels (9:16 Portrait) */}
-        {verticalVideos.length > 0 && (
-          <div>
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+      {/* ===================================================================
+          SECTION 01 · VERTICAL REELS (9:16) — Pure 9:16 3D Deck + All 9:16 Grid
+         =================================================================== */}
+      {verticalVideos.length > 0 && (
+        <div className="mt-12 sm:mt-14">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 md:px-10">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-t border-black/10 pt-8">
               <div>
                 <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[#273ff5]">
                   01 · Vertical Reels · 9:16 Format ({pad2(verticalVideos.length)})
                 </p>
                 <h3
-                  className="mt-1.5 text-[24px] tracking-tight text-[#0a0a0a] sm:text-[28px]"
+                  className="mt-1 text-[24px] tracking-tight text-[#0a0a0a] sm:text-[30px]"
                   style={{ fontFamily: 'var(--font-heading)' }}
                 >
                   Portrait Reels &amp; Vertical Edits
                 </h3>
               </div>
               <span className="font-mono text-[11.5px] text-black/45">
-                Hover to preview · Click to watch full screen
+                Drag or click side reels · Full 9:16 ratio
               </span>
             </div>
+          </div>
 
+          <div ref={verticalDeckRef} className="mx-auto max-w-[1280px] px-4 sm:px-6">
+            <VideoCinemaDeck
+              videos={verticalVideos}
+              variant="vertical"
+              activeIndex={verticalActiveIdx}
+              onActiveIndexChange={setVerticalActiveIdx}
+              ratios={ratios}
+              onMeasureRatio={handleMeasureRatio}
+              onOpenCinema={setCinemaVideo}
+            />
+          </div>
+
+          <div className="mx-auto mt-12 max-w-6xl px-5 sm:px-8 md:px-10">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {verticalVideos.map(({ video, visibleIdx }) => (
+              {verticalVideos.map((video, idx) => (
                 <NativeRatioVideoCard
                   key={video.id}
                   video={video}
-                  index={visibleIdx}
+                  index={idx}
                   ratio={ratios[video.id]}
-                  isSpotlighted={visibleIdx === activeIndex}
+                  isSpotlighted={idx === verticalActiveIdx}
                   onMeasureRatio={handleMeasureRatio}
-                  onSpotlightInDeck={handleSpotlightInDeck}
+                  onSpotlightInDeck={handleSpotlightVertical}
                   onOpenCinema={setCinemaVideo}
                 />
               ))}
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* SECTION 02: Widescreen Films & Motion (16:9 Landscape) */}
-        {widescreenVideos.length > 0 && (
-          <div className={verticalVideos.length > 0 ? 'border-t border-black/10 pt-14' : ''}>
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+      {/* ===================================================================
+          SECTION 02 · WIDESCREEN FILMS (16:9) — Pure 16:9 3D Deck + All 16:9 Grid
+         =================================================================== */}
+      {widescreenVideos.length > 0 && (
+        <div className="mt-16 sm:mt-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 md:px-10">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-t border-black/10 pt-10">
               <div>
                 <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[#273ff5]">
                   02 · Widescreen Films · 16:9 Format ({pad2(widescreenVideos.length)})
                 </p>
                 <h3
-                  className="mt-1.5 text-[24px] tracking-tight text-[#0a0a0a] sm:text-[28px]"
+                  className="mt-1 text-[24px] tracking-tight text-[#0a0a0a] sm:text-[30px]"
                   style={{ fontFamily: 'var(--font-heading)' }}
                 >
                   Commercials, Brand Films &amp; Motion Cuts
                 </h3>
               </div>
               <span className="font-mono text-[11.5px] text-black/45">
-                Full 16:9 frame · Zero crop
+                Drag or click side films · Full 16:9 ratio
               </span>
             </div>
+          </div>
 
+          <div ref={widescreenDeckRef} className="mx-auto max-w-[1280px] px-4 sm:px-6">
+            <VideoCinemaDeck
+              videos={widescreenVideos}
+              variant="widescreen"
+              activeIndex={widescreenActiveIdx}
+              onActiveIndexChange={setWidescreenActiveIdx}
+              ratios={ratios}
+              onMeasureRatio={handleMeasureRatio}
+              onOpenCinema={setCinemaVideo}
+            />
+          </div>
+
+          <div className="mx-auto mt-12 max-w-6xl px-5 sm:px-8 md:px-10">
             <div className="grid gap-6 md:grid-cols-2">
-              {widescreenVideos.map(({ video, visibleIdx }) => (
+              {widescreenVideos.map((video, idx) => (
                 <NativeRatioVideoCard
                   key={video.id}
                   video={video}
-                  index={visibleIdx}
+                  index={idx}
                   ratio={ratios[video.id]}
-                  isSpotlighted={visibleIdx === activeIndex}
+                  isSpotlighted={idx === widescreenActiveIdx}
                   onMeasureRatio={handleMeasureRatio}
-                  onSpotlightInDeck={handleSpotlightInDeck}
+                  onSpotlightInDeck={handleSpotlightWidescreen}
                   onOpenCinema={setCinemaVideo}
                 />
               ))}
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Fullscreen Cinema Screening Modal (portaled above fixed navbar) */}
       {cinemaVideo &&
