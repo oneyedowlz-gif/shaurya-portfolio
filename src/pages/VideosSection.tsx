@@ -1,112 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Reveal } from '../components/Reveal';
-import { TiltCard } from '../components/TiltCard';
+import { VideoCinemaDeck } from '../components/VideoCinemaDeck';
 import { VIDEO_ITEMS, type VideoItem } from '../data/portfolio';
 
 type VideoFilter = 'All' | VideoItem['category'];
 
 const FILTERS: VideoFilter[] = ['All', 'Reels & Ads', 'Motion Graphics', 'AI Videos'];
 
-interface ReelCardProps {
-  video: VideoItem;
-  onOpenCinema: (video: VideoItem) => void;
-}
-
-function ReelCard({ video, onOpenCinema }: ReelCardProps) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [hoverPlaying, setHoverPlaying] = useState(false);
-
-  const handleEnter = () => {
-    setHoverPlaying(true);
-    const el = videoRef.current;
-    if (el) {
-      el.play().catch(() => {});
-    }
-  };
-
-  const handleLeave = () => {
-    setHoverPlaying(false);
-    const el = videoRef.current;
-    if (el) {
-      el.pause();
-    }
-  };
-
-  return (
-    <TiltCard
-      onClick={() => onOpenCinema(video)}
-      maxTilt={5}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-colors hover:border-black/30"
-    >
-      <div
-        onMouseEnter={handleEnter}
-        onMouseLeave={handleLeave}
-        className="relative aspect-[4/5] w-full overflow-hidden bg-[#0c0c0f]"
-      >
-        <video
-          ref={videoRef}
-          src={video.src}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-        />
-
-        {/* Subtle Dark Cinema Gradient Overlay */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15 transition-opacity duration-300"
-        />
-
-        {/* Live Preview Indicator on Hover */}
-        <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-2.5 py-1 text-[11px] text-white backdrop-blur-md">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              hoverPlaying ? 'bg-[#4ade80] animate-pulse' : 'bg-white/60'
-            }`}
-          />
-          <span>{hoverPlaying ? 'Previewing' : video.category}</span>
-        </div>
-
-        {/* Center Floating Liquid Glass Play Pill */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span
-            className={`inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/20 px-4 py-2 text-[13px] font-medium text-white shadow-lg backdrop-blur-md transition-all duration-300 ${
-              hoverPlaying ? 'scale-105 bg-white/30' : 'scale-95 opacity-85'
-            }`}
-          >
-            <span>&#9654;</span>
-            <span>Watch reel</span>
-          </span>
-        </div>
-      </div>
-
-      <div className="flex items-start justify-between gap-3 p-5">
-        <div>
-          <h3
-            className="text-[18px] tracking-tight text-[#0a0a0a]"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            {video.title}
-          </h3>
-          <p className="mt-1 text-[14px] text-black/55">{video.subtitle}</p>
-        </div>
-        <span className="shrink-0 rounded-full border border-black/10 bg-[#f7f7f7] px-2.5 py-0.5 text-[12px] text-black/65">
-          {video.category}
-        </span>
-      </div>
-    </TiltCard>
-  );
-}
-
 export function VideosSection() {
   const [filter, setFilter] = useState<VideoFilter>('All');
   const [cinemaVideo, setCinemaVideo] = useState<VideoItem | null>(null);
 
-  const visibleVideos =
-    filter === 'All' ? VIDEO_ITEMS : VIDEO_ITEMS.filter((v) => v.category === filter);
+  const visibleVideos = useMemo(
+    () => (filter === 'All' ? VIDEO_ITEMS : VIDEO_ITEMS.filter((v) => v.category === filter)),
+    [filter],
+  );
 
   useEffect(() => {
     if (!cinemaVideo) return;
@@ -120,73 +29,79 @@ export function VideosSection() {
   return (
     <section
       id="videos"
-      className="scroll-mt-20 border-t border-black/10 bg-[#fefefe] py-20 text-[#0a0a0a] sm:py-28"
+      className="scroll-mt-24 overflow-x-clip border-t border-black/10 bg-[#fefefe] py-20 text-[#0a0a0a] sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8 md:px-10">
-        {/* Header */}
+        {/* Swiss Editorial Header */}
         <Reveal>
-          <div className="grid gap-8 md:grid-cols-12 md:items-end">
+          <div className="grid gap-6 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <p className="mb-4 text-[13px] uppercase tracking-[0.14em] text-black/45">
+              <p className="mb-4 font-mono text-[12px] uppercase tracking-[0.16em] text-black/45">
                 02 · Video Gallery · Edits, Motion &amp; AI
               </p>
               <h2
                 className="tracking-tight text-[#0a0a0a]"
                 style={{
                   fontFamily: 'var(--font-heading)',
-                  fontSize: 'clamp(34px, 5.5vw, 60px)',
-                  lineHeight: 1.05,
+                  fontSize: 'clamp(34px, 5.2vw, 56px)',
+                  lineHeight: 1.06,
                 }}
               >
                 High-retention reels, motion graphics, and AI commercials.
               </h2>
             </div>
             <div className="md:col-span-4">
-              <p className="text-[17px] leading-relaxed text-black/60">
-                Hover any reel for an instant motion preview, or click to screen it in full cinema
-                mode with audio.
+              <p className="text-[16px] leading-relaxed text-black/58">
+                Drag, swipe, or click any fanned reel to bring it into the spotlight — toggle live
+                audio or screen it in full cinema mode.
               </p>
             </div>
           </div>
         </Reveal>
 
-        {/* Filter Pills */}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-6">
-          <div className="flex flex-wrap gap-2">
+        {/* Minimalist Concept 06 Cobalt Filter Pills */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Filter video categories">
             {FILTERS.map((tab) => {
               const count =
                 tab === 'All'
                   ? VIDEO_ITEMS.length
                   : VIDEO_ITEMS.filter((v) => v.category === tab).length;
+              const active = filter === tab;
               return (
                 <button
                   key={tab}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setFilter(tab)}
-                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-[14px] transition-all duration-200 ${
-                    filter === tab
-                      ? 'border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-sm'
-                      : 'border-black/15 bg-white text-[#0a0a0a] hover:border-[#0a0a0a]'
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-[13.5px] font-medium transition-all duration-200 ${
+                    active
+                      ? 'border-[#273ff5] bg-[#273ff5] text-white shadow-[0_8px_20px_rgba(39,63,245,0.28)]'
+                      : 'border-black/14 bg-white text-[#0a0a0a] hover:border-black/40'
                   }`}
                 >
-                  {tab} ({count})
+                  <span>{tab}</span>
+                  <span
+                    className={`font-mono text-[11.5px] ${
+                      active ? 'text-white/80' : 'text-black/42'
+                    }`}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}
           </div>
-          <span className="text-[14px] text-black/45">
-            Hover to preview · Click to watch full screen
+          <span className="hidden font-mono text-[11.5px] text-black/42 sm:inline">
+            Drag or click side reels · Click center for Fullscreen
           </span>
         </div>
+      </div>
 
-        {/* Video Grid */}
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleVideos.map((video, idx) => (
-            <Reveal key={video.id} delayMs={(idx % 3) * 65}>
-              <ReelCard video={video} onOpenCinema={setCinemaVideo} />
-            </Reveal>
-          ))}
-        </div>
+      {/* Full-Bleed-Friendly 3D Perspective Cinema Deck (5 Fanned Glass Reels) */}
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        <VideoCinemaDeck videos={visibleVideos} onOpenCinema={setCinemaVideo} />
       </div>
 
       {/* Fullscreen Cinema Screening Modal (portaled above fixed navbar) */}
@@ -235,7 +150,7 @@ export function VideosSection() {
               </div>
             </div>
           </div>,
-          document.body
+          document.body,
         )}
     </section>
   );
