@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Reveal } from '../components/Reveal';
 import { VideoCinemaDeck } from '../components/VideoCinemaDeck';
@@ -7,15 +7,185 @@ import { VIDEO_ITEMS, type VideoItem } from '../data/portfolio';
 type VideoFilter = 'All' | VideoItem['category'];
 
 const FILTERS: VideoFilter[] = ['All', 'Reels & Ads', 'Motion Graphics', 'AI Videos'];
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+function getRatioLabel(ratio: number | undefined): string {
+  if (!ratio || !Number.isFinite(ratio)) return 'Original';
+  if (ratio > 1.55) return '16:9';
+  if (ratio > 1.15) return '4:3';
+  if (ratio >= 0.92 && ratio <= 1.15) return '1:1';
+  if (ratio >= 0.72) return '4:5';
+  return '9:16';
+}
+
+interface NativeRatioVideoCardProps {
+  video: VideoItem;
+  index: number;
+  ratio?: number;
+  isSpotlighted: boolean;
+  onMeasureRatio: (id: string, ratio: number) => void;
+  onSpotlightInDeck: (index: number) => void;
+  onOpenCinema: (video: VideoItem) => void;
+}
+
+function NativeRatioVideoCard({
+  video,
+  index,
+  ratio,
+  isSpotlighted,
+  onMeasureRatio,
+  onSpotlightInDeck,
+  onOpenCinema,
+}: NativeRatioVideoCardProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [hoverPlaying, setHoverPlaying] = useState(false);
+
+  const handleEnter = () => {
+    setHoverPlaying(true);
+    const el = videoRef.current;
+    if (el) {
+      void el.play().catch(() => {});
+    }
+  };
+
+  const handleLeave = () => {
+    setHoverPlaying(false);
+    const el = videoRef.current;
+    if (el) {
+      el.pause();
+    }
+  };
+
+  return (
+    <article
+      onClick={() => onOpenCinema(video)}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+      className={`group mb-6 break-inside-avoid cursor-pointer overflow-hidden rounded-[22px] border bg-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 ${
+        isSpotlighted
+          ? 'border-[#273ff5]/55 shadow-[0_2px_6px_rgba(39,63,245,0.08),0_14px_34px_-6px_rgba(39,63,245,0.16)]'
+          : 'border-black/10 shadow-[0_2px_6px_rgba(17,17,20,0.04),0_12px_28px_-8px_rgba(17,17,20,0.1)] hover:border-black/25 hover:shadow-[0_18px_38px_-8px_rgba(17,17,20,0.16)]'
+      }`}
+    >
+      {/* True Native Aspect Ratio Video Frame — 0% Cropping */}
+      <div
+        className="relative w-full overflow-hidden bg-[#0c0c10]"
+        style={ratio ? { aspectRatio: `${ratio}` } : undefined}
+      >
+        <video
+          ref={videoRef}
+          src={`${video.src}#t=0.5`}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onLoadedMetadata={(e) => {
+            const vw = e.currentTarget.videoWidth;
+            const vh = e.currentTarget.videoHeight;
+            if (vw > 0 && vh > 0) {
+              onMeasureRatio(video.id, vw / vh);
+            }
+          }}
+          className="block h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+        />
+
+        {/* Subtle Top/Bottom Scrims for Crisp Floating Badges */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/48 opacity-85 transition-opacity duration-300 group-hover:opacity-100"
+        />
+
+        {/* Top-Left Index + Live Preview Status */}
+        <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-1.5">
+          <span className="inline-flex items-center justify-center rounded-full bg-white/94 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0a0a0a] shadow-sm">
+            {pad2(index + 1)}
+          </span>
+          {hoverPlaying && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/58 px-2.5 py-0.5 text-[10.5px] font-medium text-white backdrop-blur-md">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#4ade80]" />
+              <span>Playing</span>
+            </span>
+          )}
+        </div>
+
+        {/* Top-Right Native Aspect Ratio Pill */}
+        <span className="pointer-events-none absolute top-3 right-3 rounded-full border border-white/22 bg-black/52 px-2.5 py-0.5 font-mono text-[10.5px] text-white/90 backdrop-blur-md">
+          {getRatioLabel(ratio)}
+        </span>
+
+        {/* Center Liquid-Glass Play Indicator on Hover */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border border-white/45 bg-black/45 px-3.5 py-1.5 text-[12px] font-medium text-white shadow-lg backdrop-blur-md transition-all duration-250 ${
+              hoverPlaying ? 'scale-100 opacity-100' : 'scale-95 opacity-0 group-hover:opacity-100'
+            }`}
+          >
+            <span>&#9654;</span>
+            <span>Watch Fullscreen</span>
+          </span>
+        </div>
+      </div>
+
+      {/* Clean Editorial Footer */}
+      <div className="flex items-start justify-between gap-3 p-4">
+        <div className="min-w-0">
+          <h3
+            className="truncate text-[16.5px] font-medium tracking-tight text-[#0a0a0a]"
+            style={{ fontFamily: 'var(--font-heading)' }}
+          >
+            {video.title}
+          </h3>
+          <p className="mt-0.5 truncate text-[13px] text-black/55">{video.subtitle}</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSpotlightInDeck(index);
+          }}
+          title="Load this video into the 3D Cinema Deck above"
+          className={`shrink-0 cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors ${
+            isSpotlighted
+              ? 'border-[#273ff5] bg-[#273ff5] text-white'
+              : 'border-black/12 bg-[#f7f7f9] text-black/65 hover:border-[#273ff5] hover:text-[#273ff5]'
+          }`}
+        >
+          {isSpotlighted ? 'In Deck' : '3D Deck ↑'}
+        </button>
+      </div>
+    </article>
+  );
+}
 
 export function VideosSection() {
+  const deckContainerRef = useRef<HTMLDivElement | null>(null);
   const [filter, setFilter] = useState<VideoFilter>('All');
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [ratios, setRatios] = useState<Record<string, number>>({});
   const [cinemaVideo, setCinemaVideo] = useState<VideoItem | null>(null);
 
   const visibleVideos = useMemo(
     () => (filter === 'All' ? VIDEO_ITEMS : VIDEO_ITEMS.filter((v) => v.category === filter)),
     [filter],
   );
+
+  // Reset active deck index cleanly whenever filter changes
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [filter]);
+
+  const handleMeasureRatio = useCallback((id: string, ratio: number) => {
+    setRatios((prev) => {
+      if (prev[id] && Math.abs(prev[id] - ratio) < 0.01) return prev;
+      return { ...prev, [id]: ratio };
+    });
+  }, []);
+
+  const handleSpotlightInDeck = useCallback((idx: number) => {
+    setActiveIndex(idx);
+    deckContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, []);
 
   useEffect(() => {
     if (!cinemaVideo) return;
@@ -52,8 +222,8 @@ export function VideosSection() {
             </div>
             <div className="md:col-span-4">
               <p className="text-[16px] leading-relaxed text-black/58">
-                Drag, swipe, or click any fanned reel to bring it into the spotlight — toggle live
-                audio or screen it in full cinema mode.
+                Explore the 3D spotlight deck or browse every video below in its true original
+                aspect ratio — hover to preview or click for full cinema audio.
               </p>
             </div>
           </div>
@@ -61,7 +231,11 @@ export function VideosSection() {
 
         {/* Minimalist Concept 06 Cobalt Filter Pills */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Filter video categories">
+          <div
+            className="flex flex-wrap items-center gap-2.5"
+            role="tablist"
+            aria-label="Filter video categories"
+          >
             {FILTERS.map((tab) => {
               const count =
                 tab === 'All'
@@ -94,14 +268,57 @@ export function VideosSection() {
             })}
           </div>
           <span className="hidden font-mono text-[11.5px] text-black/42 sm:inline">
-            Drag or click side reels · Click center for Fullscreen
+            Auto-fits 9:16, 4:5 &amp; 16:9 · Zero crop
           </span>
         </div>
       </div>
 
-      {/* Full-Bleed-Friendly 3D Perspective Cinema Deck (5 Fanned Glass Reels) */}
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-        <VideoCinemaDeck videos={visibleVideos} onOpenCinema={setCinemaVideo} />
+      {/* Top Interactive 3D Perspective Cinema Deck (Adaptive Ratio Fanned Reels) */}
+      <div ref={deckContainerRef} className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        <VideoCinemaDeck
+          videos={visibleVideos}
+          activeIndex={activeIndex}
+          onActiveIndexChange={setActiveIndex}
+          ratios={ratios}
+          onMeasureRatio={handleMeasureRatio}
+          onOpenCinema={setCinemaVideo}
+        />
+      </div>
+
+      {/* Down Section: Complete All-Videos Native Aspect Ratio Gallery */}
+      <div className="mx-auto mt-16 max-w-6xl border-t border-black/10 px-5 pt-12 sm:mt-20 sm:px-8 sm:pt-14 md:px-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-black/45">
+              Complete Archive · {pad2(visibleVideos.length)} Videos · Native Aspect Ratio
+            </p>
+            <h3
+              className="mt-1.5 text-[24px] tracking-tight text-[#0a0a0a] sm:text-[28px]"
+              style={{ fontFamily: 'var(--font-heading)' }}
+            >
+              {filter === 'All' ? 'All Reels, Motion Graphics & AI Films' : filter}
+            </h3>
+          </div>
+          <span className="font-mono text-[11.5px] text-black/45">
+            Hover any frame to preview · Click to watch full screen
+          </span>
+        </div>
+
+        {/* Adaptive-Ratio Masonry Grid — every 9:16, 4:5, 1:1 & 16:9 video shows uncropped! */}
+        <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
+          {visibleVideos.map((video, idx) => (
+            <NativeRatioVideoCard
+              key={video.id}
+              video={video}
+              index={idx}
+              ratio={ratios[video.id]}
+              isSpotlighted={idx === activeIndex}
+              onMeasureRatio={handleMeasureRatio}
+              onSpotlightInDeck={handleSpotlightInDeck}
+              onOpenCinema={setCinemaVideo}
+            />
+          ))}
+        </div>
       </div>
 
       {/* Fullscreen Cinema Screening Modal (portaled above fixed navbar) */}
@@ -116,7 +333,7 @@ export function VideosSection() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0a0a0c] shadow-2xl"
+              className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0a0a0c] shadow-2xl"
             >
               <button
                 type="button"
@@ -144,9 +361,16 @@ export function VideosSection() {
                   </h3>
                   <p className="text-[14px] text-white/60">{cinemaVideo.subtitle}</p>
                 </div>
-                <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[12px] text-white/85">
-                  {cinemaVideo.category}
-                </span>
+                <div className="flex items-center gap-2">
+                  {ratios[cinemaVideo.id] && (
+                    <span className="rounded-full border border-white/15 bg-white/8 px-3 py-1 font-mono text-[11px] text-white/75">
+                      {getRatioLabel(ratios[cinemaVideo.id])}
+                    </span>
+                  )}
+                  <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[12px] text-white/85">
+                    {cinemaVideo.category}
+                  </span>
+                </div>
               </div>
             </div>
           </div>,

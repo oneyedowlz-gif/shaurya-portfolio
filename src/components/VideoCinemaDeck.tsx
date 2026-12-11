@@ -10,12 +10,62 @@ import type { VideoItem } from '../data/portfolio';
 
 interface VideoCinemaDeckProps {
   videos: VideoItem[];
+  activeIndex: number;
+  onActiveIndexChange: (nextIndex: number) => void;
+  ratios: Record<string, number>;
+  onMeasureRatio: (id: string, ratio: number) => void;
   onOpenCinema: (video: VideoItem) => void;
 }
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) {
+/** Computes crisp card dimensions matching each video's real aspect ratio (zero cropping!) */
+function getCardSize(ratio: number | undefined, isCenter: boolean, compact: boolean) {
+  // Default to 9:16 portrait until metadata reports exact ratio
+  const r = ratio && Number.isFinite(ratio) && ratio > 0.25 && ratio < 3.5 ? ratio : 9 / 16;
+
+  if (isCenter) {
+    const maxH = compact ? 375 : 464;
+    const maxW = compact ? 310 : 580;
+    const minW = compact ? 215 : 254;
+    let h = maxH;
+    let w = h * r;
+    if (w > maxW) {
+      w = maxW;
+      h = w / r;
+    }
+    if (w < minW) {
+      w = minW;
+      h = Math.min(maxH, w / r);
+    }
+    return { width: Math.round(w), height: Math.round(h), isLandscape: r > 1.15 };
+  }
+
+  // Fanned side cards: cleanly scaled to their true aspect ratio so titles/graphics never crop!
+  const maxH = compact ? 310 : 410;
+  const maxW = compact ? 235 : 340;
+  const minW = compact ? 185 : 226;
+  let h = maxH;
+  let w = h * r;
+  if (w > maxW) {
+    w = maxW;
+    h = w / r;
+  }
+  if (w < minW) {
+    w = minW;
+    h = Math.min(maxH, w / r);
+  }
+  return { width: Math.round(w), height: Math.round(h), isLandscape: r > 1.15 };
+}
+
+export function VideoCinemaDeck({
+  videos,
+  activeIndex,
+  onActiveIndexChange,
+  ratios,
+  onMeasureRatio,
+  onOpenCinema,
+}: VideoCinemaDeckProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const centerVideoRef = useRef<HTMLVideoElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -24,7 +74,6 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
   const dragStartXRef = useRef<number | null>(null);
   const draggedRef = useRef<boolean>(false);
 
-  const [activeIndex, setActiveIndex] = useState<number>(0);
   const [hoveredSideIdx, setHoveredSideIdx] = useState<number | null>(null);
   const [isMuted, setIsMuted] = useState<boolean>(true);
   const [isPaused, setIsPaused] = useState<boolean>(false);
@@ -32,14 +81,6 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
   const [dragDeltaPx, setDragDeltaPx] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [stageWidth, setStageWidth] = useState<number>(1120);
-
-  // Reset cleanly when category filter changes the video list
-  useEffect(() => {
-    setActiveIndex(0);
-    setHoveredSideIdx(null);
-    setProgress(0);
-    setIsPaused(false);
-  }, [videos]);
 
   // Measure container width so fanned spacing adapts fluidly across desktop/tablet/mobile
   useEffect(() => {
@@ -127,20 +168,20 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
       if (normalized !== safeActive) {
         playDeckTick(dir);
       }
-      setActiveIndex(normalized);
+      onActiveIndexChange(normalized);
       setIsPaused(false);
     },
-    [total, safeActive, playDeckTick],
+    [total, safeActive, playDeckTick, onActiveIndexChange],
   );
 
   const step = useCallback(
     (dir: 1 | -1) => {
       if (total <= 1) return;
       playDeckTick(dir);
-      setActiveIndex((prev) => (prev + dir + total) % total);
+      onActiveIndexChange((safeActive + dir + total) % total);
       setIsPaused(false);
     },
-    [total, playDeckTick],
+    [total, safeActive, playDeckTick, onActiveIndexChange],
   );
 
   // Drag-to-scrub horizontally across the 3D fanned deck
@@ -207,16 +248,19 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
 
   if (total === 0) return null;
 
-  // Responsive horizontal fan spread based on live stage width
+  // Responsive fan spread automatically opens wider when a landscape 16:9 video is centered!
   const isCompact = stageWidth < 640;
   const isMedium = stageWidth >= 640 && stageWidth < 960;
-  const spread1 = isCompact ? 155 : isMedium ? 225 : 276;
-  const spread2 = isCompact ? 265 : isMedium ? 395 : 492;
+  const activeSize = getCardSize(activeVideo ? ratios[activeVideo.id] : undefined, true, isCompact);
+  const extraCenterHalf = Math.max(0, (activeSize.width - (isCompact ? 225 : 270)) * 0.56);
+
+  const spread1 = (isCompact ? 165 : isMedium ? 235 : 282) + extraCenterHalf;
+  const spread2 = (isCompact ? 275 : isMedium ? 405 : 498) + extraCenterHalf * 0.85;
   const fractionalDrag = dragDeltaPx / 210;
 
   return (
     <div className="relative mt-6 select-none sm:mt-8">
-      {/* 3D Perspective Fanned Glass Reels Stage (no preserve-3d on inner wrapper so every side card stays 100% clickable!) */}
+      {/* 3D Perspective Fanned Glass Reels Stage (adaptive to each video's real aspect ratio!) */}
       <div
         ref={stageRef}
         tabIndex={0}
@@ -232,17 +276,15 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
         }}
         onWheel={handleWheel}
         onKeyDown={handleKeyDown}
-        className="relative mx-auto flex h-[475px] w-full max-w-[1220px] cursor-grab items-center justify-center overflow-visible focus:outline-none active:cursor-grabbing sm:h-[535px] md:h-[565px]"
+        className="relative mx-auto flex h-[455px] w-full max-w-[1240px] cursor-grab items-center justify-center overflow-visible focus:outline-none active:cursor-grabbing sm:h-[520px] md:h-[548px]"
         style={{ perspective: '1450px' }}
       >
         {videos.map((video, idx) => {
-          // Shortest circular distance on the deck
           let rawOffset = idx - safeActive;
           if (rawOffset > total / 2) rawOffset -= total;
           if (rawOffset < -total / 2) rawOffset += total;
 
           const absRaw = Math.abs(rawOffset);
-          // Only mount the 5 visible fanned cards + 1 buffer neighbor on each side for silky performance
           if (absRaw > 3) return null;
 
           const offset = rawOffset + fractionalDrag;
@@ -250,8 +292,8 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
           const sign = offset === 0 ? 0 : Math.sign(offset);
           const isCenter = rawOffset === 0;
           const isSideHovered = !isCenter && hoveredSideIdx === idx;
+          const cardSize = getCardSize(ratios[video.id], isCenter, isCompact);
 
-          // Smooth fanned geometry matching Concept 06 mockup proportions
           let translateX = 0;
           if (abs <= 1) {
             translateX = sign * abs * spread1;
@@ -261,8 +303,8 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
             translateX = sign * (spread2 + (abs - 2) * 145);
           }
 
-          // Side cards tilt smoothly toward center in 3D space
-          const baseRotateY = abs < 0.01 ? 0 : -sign * (Math.min(1, abs) * 20 + Math.max(0, abs - 1) * 10);
+          const baseRotateY =
+            abs < 0.01 ? 0 : -sign * (Math.min(1, abs) * 20 + Math.max(0, abs - 1) * 10);
           const rotateY = isSideHovered ? baseRotateY * 0.72 : baseRotateY;
 
           const scale =
@@ -295,7 +337,7 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
               }}
               className="absolute flex flex-col items-center"
             >
-              {/* Double-Bezel Electric Cobalt Glass Rim on Centered Card / Clean Crisp Frame on Side Cards */}
+              {/* Adaptive-Ratio Double-Bezel Electric Cobalt Glass Frame */}
               <div
                 onClick={() => {
                   if (draggedRef.current) {
@@ -322,7 +364,7 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
                     else goTo(idx, rawOffset > 0 ? 1 : -1);
                   }
                 }}
-                className={`group relative cursor-pointer transition-all duration-300 focus:outline-none ${
+                className={`group relative cursor-pointer transition-all duration-400 focus:outline-none ${
                   isCenter
                     ? 'rounded-[28px] border-[1.5px] border-[#273ff5]/70 bg-white/85 p-[5px] shadow-[0_26px_64px_rgba(39,63,245,0.16),0_14px_34px_rgba(15,23,42,0.14)] backdrop-blur-md'
                     : isSideHovered
@@ -331,13 +373,14 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
                 }`}
               >
                 <div
-                  className={`relative overflow-hidden bg-[#0c0c10] ${
-                    isCenter
-                      ? 'h-[388px] w-[236px] rounded-[22px] sm:h-[448px] sm:w-[272px] md:h-[476px] md:w-[288px]'
-                      : 'h-[374px] w-[224px] rounded-[22px] sm:h-[432px] sm:w-[258px] md:h-[458px] md:w-[274px]'
-                  }`}
+                  style={{
+                    width: `${cardSize.width}px`,
+                    height: `${cardSize.height}px`,
+                    transition: 'width 420ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
+                  className="relative overflow-hidden rounded-[22px] bg-[#0c0c10]"
                 >
-                  {/* Video Surface: Live Playing on Center Card, Crisp Poster Frame on Fanned Side Cards */}
+                  {/* Video Surface: object-contain inside exact-ratio frame => 100% uncropped! */}
                   <video
                     ref={isCenter ? centerVideoRef : undefined}
                     src={`${video.src}#t=0.5`}
@@ -345,6 +388,13 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
                     loop={isCenter}
                     playsInline
                     preload={absRaw <= 2 ? 'metadata' : 'none'}
+                    onLoadedMetadata={(e) => {
+                      const vw = e.currentTarget.videoWidth;
+                      const vh = e.currentTarget.videoHeight;
+                      if (vw > 0 && vh > 0) {
+                        onMeasureRatio(video.id, vw / vh);
+                      }
+                    }}
                     onTimeUpdate={
                       isCenter
                         ? (e) => {
@@ -355,12 +405,12 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
                           }
                         : undefined
                     }
-                    className={`h-full w-full object-cover transition-transform duration-500 ease-out ${
+                    className={`h-full w-full object-contain transition-transform duration-500 ease-out ${
                       isCenter
-                        ? 'scale-[1.005]'
+                        ? ''
                         : isSideHovered
-                          ? 'scale-[1.03] brightness-95'
-                          : 'brightness-[0.82] saturate-[0.92]'
+                          ? 'brightness-95'
+                          : 'brightness-[0.84] saturate-[0.94]'
                     }`}
                   />
 
@@ -374,7 +424,7 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
                     }`}
                   />
 
-                  {/* SIDE CARD WHITE NUMBER BADGE (Top-Left on left wing, Top-Right on right wing — exact Concept 06 look!) */}
+                  {/* SIDE CARD WHITE NUMBER BADGE */}
                   {!isCenter && (
                     <span
                       className={`pointer-events-none absolute top-3.5 inline-flex items-center justify-center rounded-full bg-white/95 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-[#0a0a0a] shadow-[0_4px_12px_rgba(0,0,0,0.2)] ${
@@ -399,7 +449,7 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
                     </div>
                   )}
 
-                  {/* CENTER CARD FLOATING LIQUID-GLASS CONTROLS (Sound On + Fullscreen ↗) */}
+                  {/* CENTER CARD FLOATING LIQUID-GLASS CONTROLS (Sound Off/On + Fullscreen ↗) */}
                   {isCenter && (
                     <div className="absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
                       <button
@@ -413,7 +463,7 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
                         aria-label={isMuted ? 'Turn sound on' : 'Mute sound'}
                         className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/30 bg-black/48 px-3 py-1 text-[11.5px] font-medium text-white shadow-sm backdrop-blur-md transition-all duration-200 hover:bg-white hover:text-[#0a0a0a]"
                       >
-                        <span className="inline-flex items-end gap-[2px] h-2.5" aria-hidden="true">
+                        <span className="inline-flex h-2.5 items-end gap-[2px]" aria-hidden="true">
                           <span
                             className={`w-[2px] rounded-full bg-current transition-all ${
                               isMuted ? 'h-1 opacity-50' : 'h-2.5 animate-pulse'
@@ -461,7 +511,9 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
                       <div className="h-[2.5px] w-[72%] overflow-hidden rounded-full bg-white/22">
                         <div
                           className="h-full rounded-full bg-[#273ff5] transition-[width] duration-150"
-                          style={{ width: `${Math.min(100, Math.max(4, progress * 100)).toFixed(1)}%` }}
+                          style={{
+                            width: `${Math.min(100, Math.max(4, progress * 100)).toFixed(1)}%`,
+                          }}
                         />
                       </div>
                     </div>
@@ -469,7 +521,7 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
                 </div>
               </div>
 
-              {/* Soft Neutral Gallery Floor Cast Shadow (zero GPU blur filter cost) */}
+              {/* Soft Neutral Gallery Floor Cast Shadow */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none mt-4 h-[18px] w-[78%] rounded-full"
@@ -497,11 +549,7 @@ export function VideoCinemaDeck({ videos, onOpenCinema }: VideoCinemaDeckProps) 
             &#8249;
           </button>
 
-          <div
-            role="tablist"
-            aria-label="Select video reel"
-            className="flex items-center gap-2 px-1"
-          >
+          <div role="tablist" aria-label="Select video reel" className="flex items-center gap-2 px-1">
             {videos.map((v, idx) => {
               const active = idx === safeActive;
               return (
