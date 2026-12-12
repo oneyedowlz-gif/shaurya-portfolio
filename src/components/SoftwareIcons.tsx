@@ -158,4 +158,34 @@ export const SOFTWARE_TOOLS: SoftwareTool[] = [
       />
     ),
   },
+  {
+    id: 'heygen',
+    name: 'HeyGen',
+    shortName: 'HeyGen',
+    glow: 'rgba(117, 89, 255, 0.38)',
+    renderIcon: () => (
+      <OfficialLogo
+        src="/logos/heygen.svg"
+        alt="HeyGen"
+        bg="#ffffff"
+        padding={3}
+        border="1px solid rgba(15,23,42,0.08)"
+      />
+    ),
+  },
+  {
+    id: 'elevenlabs',
+    name: 'ElevenLabs',
+    shortName: 'ElevenLabs',
+    glow: 'rgba(15, 23, 42, 0.28)',
+    renderIcon: () => (
+      <OfficialLogo
+        src="/logos/elevenlabs.svg"
+        alt="ElevenLabs"
+        bg="#ffffff"
+        padding={0}
+        border="1px solid rgba(15,23,42,0.08)"
+      />
+    ),
+  },
 ];

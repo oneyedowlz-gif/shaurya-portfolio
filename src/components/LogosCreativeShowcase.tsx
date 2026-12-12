@@ -10,7 +10,9 @@ import type { GraphicItem } from '../data/portfolio';
 import { BomberHeadBentoModal } from './BomberHeadBentoModal';
 import { BreakfastClubBentoModal } from './BreakfastClubBentoModal';
 import { HinduHumsafarBentoModal } from './HinduHumsafarBentoModal';
+import { KidVentureBentoModal } from './KidVentureBentoModal';
 import type { LightboxImage } from './Lightbox';
+import { MalibuSuitesBentoModal } from './MalibuSuitesBentoModal';
 import { OpheliaBentoModal } from './OpheliaBentoCard';
 import { PaintPourBentoModal } from './PaintPourBentoModal';
 import { PlantShalaBentoModal } from './PlantShalaBentoModal';
@@ -20,7 +22,9 @@ type BentoBrandKey =
   | 'breakfast-club'
   | 'paint-pour'
   | 'plant-shala'
+  | 'kid-venture'
   | 'bomber-head'
+  | 'malibu-suites'
   | 'hindu-humsafar';
 
 interface LogosCreativeShowcaseProps {
@@ -56,9 +60,9 @@ const BRAND_META: Record<string, CoverBrandMeta> = {
     palette: ['#166534', '#74C63B', '#F4F8F2'],
   },
   'logo-kid-venture': {
-    sector: 'Kids & Toys',
-    aura: 'rgba(59, 130, 246, 0.16)',
-    palette: ['#FF5C5C', '#3B82F6', '#FACC15'],
+    sector: 'Kids & Play',
+    aura: 'rgba(255, 206, 54, 0.22)',
+    palette: ['#FA1F17', '#FFCE36', '#0257CA'],
   },
   'logo-bomber-head': {
     sector: 'Creative Agency',
@@ -67,8 +71,8 @@ const BRAND_META: Record<string, CoverBrandMeta> = {
   },
   'logo-malibu-suites': {
     sector: 'Boutique Hotel',
-    aura: 'rgba(24, 24, 27, 0.15)',
-    palette: ['#09090B', '#A1A1AA', '#FAFAFA'],
+    aura: 'rgba(21, 62, 78, 0.17)',
+    palette: ['#153E4E', '#8DB8B0', '#CD704E'],
   },
   'logo-hind-hum': {
     sector: 'Heritage & Matrimony',
@@ -265,8 +269,16 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
         openBentoNow('plant-shala');
         return;
       }
+      if (item.id === 'logo-kid-venture') {
+        openBentoNow('kid-venture');
+        return;
+      }
       if (item.id === 'logo-bomber-head') {
         openBentoNow('bomber-head');
+        return;
+      }
+      if (item.id === 'logo-malibu-suites') {
+        openBentoNow('malibu-suites');
         return;
       }
       if (item.id === 'logo-hind-hum') {
@@ -477,11 +489,15 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                   ? 'paint-pour'
                   : item.id === 'logo-plant-shack'
                     ? 'plant-shala'
-                    : item.id === 'logo-bomber-head'
-                      ? 'bomber-head'
-                      : item.id === 'logo-hind-hum'
-                        ? 'hindu-humsafar'
-                        : null;
+                    : item.id === 'logo-kid-venture'
+                      ? 'kid-venture'
+                      : item.id === 'logo-bomber-head'
+                        ? 'bomber-head'
+                        : item.id === 'logo-malibu-suites'
+                          ? 'malibu-suites'
+                          : item.id === 'logo-hind-hum'
+                            ? 'hindu-humsafar'
+                            : null;
           const isSideHovered = !isCenter && hoveredSideIdx === idx;
 
           const sign = offset === 0 ? 0 : Math.sign(offset);
@@ -559,9 +575,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? 'border-[#5a2a3c]/22 bg-[#faf4ee]/96 shadow-[0_8px_22px_rgba(90,42,60,0.12)] hover:border-[#5a2a3c]/55 hover:shadow-[0_12px_28px_rgba(90,42,60,0.2)]'
                           : bentoKey === 'plant-shala'
                             ? 'border-[#2e6c3c]/26 bg-[#f7f3e8]/96 shadow-[0_8px_22px_rgba(46,108,60,0.14)] hover:border-[#2e6c3c]/60 hover:shadow-[0_12px_28px_rgba(46,108,60,0.22)]'
-                            : bentoKey === 'bomber-head'
+                            : bentoKey === 'kid-venture'
+                              ? 'border-[#0257ca]/26 bg-[#fff7e2]/96 shadow-[0_8px_22px_rgba(2,87,202,0.14)] hover:border-[#fa1f17]/65 hover:shadow-[0_12px_28px_rgba(250,31,23,0.22)]'
+                              : bentoKey === 'bomber-head'
                               ? 'border-[#ff5a1f]/35 bg-[#f5f5f2]/96 shadow-[0_8px_22px_rgba(255,90,31,0.15)] hover:border-[#ff5a1f]/75 hover:shadow-[0_12px_28px_rgba(255,90,31,0.25)]'
-                              : bentoKey === 'hindu-humsafar'
+                              : bentoKey === 'malibu-suites'
+                                ? 'border-[#153e4e]/26 bg-[#f5efe4]/96 shadow-[0_8px_22px_rgba(21,62,78,0.14)] hover:border-[#cd704e]/65 hover:shadow-[0_12px_28px_rgba(21,62,78,0.22)]'
+                                : bentoKey === 'hindu-humsafar'
                                 ? 'border-[#73172f]/26 bg-[#faf4ea]/96 shadow-[0_8px_22px_rgba(115,23,47,0.14)] hover:border-[#73172f]/60 hover:shadow-[0_12px_28px_rgba(115,23,47,0.24)]'
                                 : 'border-[#4a253b]/20 bg-[#fcf8f3]/96 shadow-[0_8px_22px_rgba(74,37,59,0.12)] hover:border-[#4a253b]/55 hover:shadow-[0_12px_28px_rgba(74,37,59,0.2)]'
                     }`}
@@ -575,9 +595,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                             ? 'text-[#a86c84]'
                             : bentoKey === 'plant-shala'
                               ? 'text-[#6bc34a]'
-                              : bentoKey === 'bomber-head'
+                              : bentoKey === 'kid-venture'
+                                ? 'text-[#fa1f17]'
+                                : bentoKey === 'bomber-head'
                                 ? 'text-[#ff5a1f]'
-                                : bentoKey === 'hindu-humsafar'
+                                : bentoKey === 'malibu-suites'
+                                  ? 'text-[#cd704e]'
+                                  : bentoKey === 'hindu-humsafar'
                                   ? 'text-[#b8925a]'
                                   : 'text-[#c89d66]'
                       }`}
@@ -592,9 +616,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                             ? 'text-[#5a2a3c]'
                             : bentoKey === 'plant-shala'
                               ? 'text-[#2e6c3c]'
-                              : bentoKey === 'bomber-head'
+                              : bentoKey === 'kid-venture'
+                                ? 'text-[#0257ca]'
+                                : bentoKey === 'bomber-head'
                                 ? 'text-[#0c0c0c]'
-                                : bentoKey === 'hindu-humsafar'
+                                : bentoKey === 'malibu-suites'
+                                  ? 'text-[#153e4e]'
+                                  : bentoKey === 'hindu-humsafar'
                                   ? 'text-[#73172f]'
                                   : 'text-[#2d1424]'
                       }`}
@@ -613,9 +641,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                             ? 'text-[#a86c84]'
                             : bentoKey === 'plant-shala'
                               ? 'text-[#6bc34a]'
-                              : bentoKey === 'bomber-head'
+                              : bentoKey === 'kid-venture'
+                                ? 'text-[#fa1f17]'
+                                : bentoKey === 'bomber-head'
                                 ? 'text-[#ff5a1f]'
-                                : bentoKey === 'hindu-humsafar'
+                                : bentoKey === 'malibu-suites'
+                                  ? 'text-[#cd704e]'
+                                  : bentoKey === 'hindu-humsafar'
                                   ? 'text-[#b8925a]'
                                   : 'text-[#c89d66]'
                       }`}
@@ -642,9 +674,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                             ? '#5a2a3c'
                             : bentoKey === 'plant-shala'
                               ? '#2e6c3c'
-                              : bentoKey === 'bomber-head'
+                              : bentoKey === 'kid-venture'
+                                ? '#0257ca'
+                                : bentoKey === 'bomber-head'
                                 ? '#0c0c0c'
-                                : bentoKey === 'hindu-humsafar'
+                                : bentoKey === 'malibu-suites'
+                                  ? '#153e4e'
+                                  : bentoKey === 'hindu-humsafar'
                                   ? '#73172f'
                                   : '#3b1b2f'
                       }
@@ -661,9 +697,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                             ? '#5a2a3c'
                             : bentoKey === 'plant-shala'
                               ? '#2e6c3c'
-                              : bentoKey === 'bomber-head'
+                              : bentoKey === 'kid-venture'
+                                ? '#0257ca'
+                                : bentoKey === 'bomber-head'
                                 ? '#0c0c0c'
-                                : bentoKey === 'hindu-humsafar'
+                                : bentoKey === 'malibu-suites'
+                                  ? '#153e4e'
+                                  : bentoKey === 'hindu-humsafar'
                                   ? '#73172f'
                                   : '#3b1b2f'
                       }
@@ -680,9 +720,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                             ? '#a86c84'
                             : bentoKey === 'plant-shala'
                               ? '#6bc34a'
-                              : bentoKey === 'bomber-head'
+                              : bentoKey === 'kid-venture'
+                                ? '#fa1f17'
+                                : bentoKey === 'bomber-head'
                                 ? '#ff5a1f'
-                                : bentoKey === 'hindu-humsafar'
+                                : bentoKey === 'malibu-suites'
+                                  ? '#cd704e'
+                                  : bentoKey === 'hindu-humsafar'
                                   ? '#b8925a'
                                   : '#c89d66'
                       }
@@ -752,9 +796,13 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
                           ? 'border-[#e8cba8]/65 bg-[#5a2a3c]/90 text-[#faf4ee]'
                           : bentoKey === 'plant-shala'
                             ? 'border-[#6bc34a]/75 bg-[#1e4b28]/92 text-[#f7f3e8]'
-                            : bentoKey === 'bomber-head'
+                            : bentoKey === 'kid-venture'
+                              ? 'border-[#ffce36]/85 bg-[#0257ca]/92 text-[#fff8dc]'
+                              : bentoKey === 'bomber-head'
                               ? 'border-[#ff5a1f]/75 bg-[#0c0c0c]/92 text-[#ff8659]'
-                              : bentoKey === 'hindu-humsafar'
+                              : bentoKey === 'malibu-suites'
+                                ? 'border-[#e9dcc6]/75 bg-[#153e4e]/92 text-[#fffdf9]'
+                                : bentoKey === 'hindu-humsafar'
                                 ? 'border-[#d7b68c]/75 bg-[#4a0e20]/92 text-[#faf4ea]'
                                 : 'border-[#f2d6a7]/55 bg-[#2a1222]/88 text-[#f8e7c9]'
                     }`}
@@ -891,6 +939,22 @@ export function LogosCreativeShowcase({ logos, onPreviewImage }: LogosCreativeSh
       {/* Choreographed 8-Tile Bomber Head Brand Bento Modal */}
       <BomberHeadBentoModal
         open={activeBento === 'bomber-head'}
+        closing={bentoClosing}
+        onClose={closeBento}
+        onPreviewImage={onPreviewImage}
+      />
+
+      {/* Choreographed 8-Tile Kid Venture Brand Bento Modal */}
+      <KidVentureBentoModal
+        open={activeBento === 'kid-venture'}
+        closing={bentoClosing}
+        onClose={closeBento}
+        onPreviewImage={onPreviewImage}
+      />
+
+      {/* Choreographed 8-Tile The Malibu Suites Brand Bento Modal */}
+      <MalibuSuitesBentoModal
+        open={activeBento === 'malibu-suites'}
         closing={bentoClosing}
         onClose={closeBento}
         onPreviewImage={onPreviewImage}

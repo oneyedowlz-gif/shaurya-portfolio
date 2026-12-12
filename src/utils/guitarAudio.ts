@@ -1,6 +1,6 @@
 // Authentic Karplus-Strong Physical Plucked Acoustic Guitar Synthesizer (Web Audio API)
 // Tuned across a warm, harmonious 2-octave G Major / E Minor Acoustic Pentatonic scale
-// so gliding across all 12 Software Expertise chips sounds like strumming a real acoustic guitar.
+// so gliding across all 14 Software Expertise chips sounds like strumming a real acoustic guitar.
 
 const GUITAR_SCALE_HZ = [
   196.0, // 01 After Effects — G3
@@ -15,6 +15,8 @@ const GUITAR_SCALE_HZ = [
   659.25, // 10 Claude       — E5
   783.99, // 11 Magnific     — G5
   880.0, // 12 Antigravity   — A5
+  987.77, // 13 HeyGen       — B5
+  1174.66, // 14 ElevenLabs  — D6
 ] as const;
 
 let sharedCtx: AudioContext | null = null;
@@ -113,7 +115,7 @@ function getPluckedStringBuffer(ctx: AudioContext, freq: number): AudioBuffer {
   return buffer;
 }
 
-/** Plucks a realistic warm acoustic guitar note mapped to chip index (0..11) */
+/** Plucks a realistic warm acoustic guitar note mapped to chip index (0..13) */
 export function pluckGuitarString(index: number) {
   const graph = getAudioGraph();
   if (!graph) return;
